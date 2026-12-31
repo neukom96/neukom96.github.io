@@ -764,10 +764,18 @@ button:focus-visible, a:focus-visible {
 }
 .star-progress { color: #704b00; background: #fff3cc; padding: 6px 10px; border-radius: 999px; font-size: 13px; font-weight: 700; }
 .task-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 16px; }
-.task-tab { min-width: 40px; min-height: 40px; padding: 6px 10px; border: 1px solid #aebfb0; border-radius: 8px; color: #273f2e; background: white; font-weight: 700; cursor: pointer; }
+.task-tab { display: inline-flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 48px; min-height: 40px; padding: 8px 10px; border: 1px solid #aebfb0; border-radius: 8px; color: #273f2e; background: white; font-size: 13px; font-weight: 700; text-align: left; cursor: pointer; }
+.task-tab.has-title { flex: 1 1 190px; }
+.task-tab-label { min-width: 0; overflow-wrap: anywhere; }
+.task-tab-star { flex: none; color: #805b0d; font-size: 18px; line-height: 1; }
 .task-tab[aria-current="step"] { border-color: #205a3d; color: white; background: #205a3d; }
+.task-tab[aria-current="step"] .task-tab-star { color: #ffe28b; }
 .task-tab.is-solved:not([aria-current="step"]) { border-color: #af8525; background: #fff3cc; }
+.task-tab.is-locked:not([aria-current="step"]) { border-style: dashed; }
 .task-tab:focus-visible { outline: 3px solid #e8ad29; outline-offset: 2px; }
+.task-loading { color: #48594e; font-size: 13px; }
+.palette-item:disabled { opacity: .5; cursor: not-allowed; }
+.exercise-panel + .demo-panel { margin-top: 20px; }
 .exercise-panel { margin-top: 24px; padding: 20px; border: 1px solid #c5d6c8; border-radius: 14px; background: #f7faf7; }
 .exercise-panel h2, .exercise-panel h3 { margin: 0 0 10px; }
 .exercise-panel p { margin: 8px 0; color: #34493b; line-height: 1.5; }

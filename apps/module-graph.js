@@ -231,7 +231,7 @@ function createModuleGraph(onChange) {
   }
 
   function addNode(type, x, y) {
-    if (!Object.hasOwn(graphFunctions, type)) {
+    if (!Object.prototype.hasOwnProperty.call(graphFunctions, type)) {
       instructions.textContent = "Unbekannte Funktion.";
       return;
     }

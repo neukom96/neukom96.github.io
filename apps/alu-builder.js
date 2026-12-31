@@ -169,17 +169,18 @@ function currentState() {
   return circuitStates[activeChallenge];
 }
 
+function challengeLocked(index) {
+  return index > 0 && !completed.has(index - 1);
+}
+
 function renderChallengeNavigation() {
   challengeList.replaceChildren();
   challenges.forEach((challenge, index) => {
-    const button = document.createElement("button");
-    button.className = "challenge-tab";
-    button.type = "button";
-    button.disabled = index > 0 && !completed.has(index - 1);
-    button.setAttribute("aria-current", index === activeChallenge ? "step" : "false");
-    button.textContent = `${index + 1}. ${challenge.title}${button.disabled ? " · gesperrt" : ""}`;
-    if (completed.has(index)) button.classList.add("is-complete");
-    button.addEventListener("click", () => selectChallenge(index));
+    const button = createTaskTab({ topic: "alu", index, title: challenge.title, active: index === activeChallenge, locked: challengeLocked(index) });
+    button.addEventListener("click", () => {
+      selectChallenge(index);
+      challengeList.children[index].focus();
+    });
     challengeList.append(button);
   });
   taskProgress.textContent = `${completed.size} von ${challenges.length} Aufgaben gelöst`;
@@ -188,18 +189,23 @@ function renderChallengeNavigation() {
 }
 
 function selectChallenge(index) {
-  if (index > 0 && !completed.has(index - 1)) return;
   activeChallenge = index;
   const challenge = challenges[index];
+  const locked = challengeLocked(index);
   challengeTitle.textContent = challenge.title;
   challengeLevel.textContent = challenge.level;
   challengeDescription.textContent = challenge.description;
   challengeHint.textContent = challenge.hint;
-  challengeStatus.textContent = completed.has(index) ? "Gelöst" : "Noch offen";
+  challengeStatus.textContent = locked ? "Gesperrt" : completed.has(index) ? "Gelöst" : "Noch offen";
   challengeStatus.classList.toggle("is-complete", completed.has(index));
-  challengeFeedback.textContent = completed.has(index)
+  challengeFeedback.textContent = locked
+    ? `Löse zuerst Aufgabe ${index}, um diese Aufgabe freizuschalten.`
+    : completed.has(index)
     ? "Diese Schaltung ist korrekt. Du kannst sie weiter verändern und erneut testen."
     : "Ziehe Gatter und freigeschaltete Module zwischen die festen Ein- und Ausgänge.";
+  document.querySelector("#check-circuit").disabled = locked;
+  document.querySelector("#clear-circuit").disabled = locked;
+  circuitCanvas.inert = locked;
   aluModeWrap.hidden = index !== 3;
   pendingOutput = null;
   renderChallengeNavigation();
@@ -231,6 +237,7 @@ function renderComponentPalette() {
     const button = document.createElement("button");
     button.className = `palette-item ${component.kind}-item`;
     button.type = "button";
+    button.disabled = challengeLocked(activeChallenge);
     button.dataset.componentType = component.value;
     button.setAttribute("aria-label", `Ziehe ${component.accessibleLabel} auf die Arbeitsfläche. Mit Enter hinzufügen.`);
     button.setAttribute("aria-keyshortcuts", "Enter Space");
@@ -596,6 +603,7 @@ function updateCircuit() {
 }
 
 function createNode(componentType, x, y) {
+  if (challengeLocked(activeChallenge)) return;
   const [type, value] = componentType.split(":");
   if (type === "MODULE" && !moduleCatalog.has(value)) return;
   const node = {
@@ -635,6 +643,10 @@ function wouldCreateCycle(sourceId, targetId) {
 }
 
 function connectNodes(sourceId, targetId, inputIndex, outputIndex = 0) {
+  if (challengeLocked(activeChallenge)) {
+    challengeFeedback.textContent = `Löse zuerst Aufgabe ${activeChallenge}, um diese Aufgabe freizuschalten.`;
+    return;
+  }
   const source = currentState().nodes.find((node) => node.id === sourceId);
   const target = currentState().nodes.find((node) => node.id === targetId);
   if (!source || !target || source.type === "OUTPUT" || target.type === "INPUT" || sourceId === targetId) return;

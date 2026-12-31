@@ -43,13 +43,7 @@ function renderTabs() {
   const tabs = document.querySelector("#quiz-tabs");
   tabs.replaceChildren();
   questions.forEach((question, index) => {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "task-tab";
-    button.classList.toggle("is-solved", StarProgress.has("quiz", index));
-    button.setAttribute("aria-current", index === questionIndex ? "step" : "false");
-    button.setAttribute("aria-label", `Frage ${index + 1}${StarProgress.has("quiz", index) ? ", gelöst" : ""}`);
-    button.textContent = `${index + 1}${StarProgress.has("quiz", index) ? " ★" : ""}`;
+    const button = createTaskTab({ topic: "quiz", index, active: index === questionIndex, kind: "Frage" });
     button.addEventListener("click", () => {
       questionIndex = index;
       renderQuestion();

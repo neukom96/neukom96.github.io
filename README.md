@@ -14,13 +14,13 @@ Eine kleine, responsive Sammlung interaktiver Lern-Apps zu Binärzahlen, Logikga
 - `apps/informatics-quiz.html` und `apps/informatics-quiz.js`: Informatik-Quiz.
 - `apps/stars.js`: Gemeinsame, auf den Browser-Tab beschränkte Sternespeicherung.
 
-Jede Werkstatt und das Quiz bieten mindestens acht Aufgaben, darunter Knobelaufgaben. In der Funktions-Werkstatt lassen sich zusätzlich Funktionen mit mehreren benannten Eingängen und verzweigten Verbindungen auf einer Arbeitsfläche zusammensetzen. Übungen prüfen mehrere Beispiele unmittelbar; bei der ALU und der Chiffren-Werkstatt bestätigt die Prüftaste die Lösung. Sterne werden einmal pro Aufgabe im Sitzungsspeicher des aktuellen Browser-Tabs gezählt und nicht dauerhaft gespeichert. Die ALU-Schaltungen und freigeschalteten Module werden beim Neuladen zurückgesetzt. Die Aufgaben verwenden ausschliesslich fiktive Daten.
+Jede Werkstatt und das Quiz bieten mindestens acht Aufgaben, darunter Knobelaufgaben. Die Aufgabentabs zeigen den Titel sowie einen leeren oder erhaltenen Stern. In der Funktions-Werkstatt lassen sich zusätzlich Funktionen mit mehreren benannten Eingängen und verzweigten Verbindungen auf einer Arbeitsfläche zusammensetzen. Übungen prüfen mehrere Beispiele unmittelbar; bei der ALU und der Chiffren-Werkstatt bestätigt die Prüftaste die Lösung. Sterne werden einmal pro Aufgabe im Sitzungsspeicher des aktuellen Browser-Tabs gezählt und nicht dauerhaft gespeichert. In der ALU können gesperrte Aufgaben angesehen werden; ihre Bearbeitung wird nacheinander freigeschaltet. Die ALU-Schaltungen und freigeschalteten Module werden beim Neuladen zurückgesetzt. Die Aufgaben verwenden ausschliesslich fiktive Daten.
 
 ## Lokal starten
 
 `index.html` direkt im Browser öffnen.
 
-Für den Funktionsnetz-Test `tests/module-graph.html` im Browser öffnen.
+Für die Tests `tests/module-graph.html` und `tests/task-tabs.html` im Browser öffnen.
 
 ## Mit GitHub Pages veröffentlichen
 

@@ -6,9 +6,9 @@
     <meta name="theme-color" content="#f5f7f4">
     <meta name="description" content="UND-, ODER- und XOR-Logikgatter interaktiv ausprobieren.">
     <title>Logik-Labor | Grundlagenfach Informatik</title>
-    <link rel="stylesheet" href="../style.css">
-    <script src="./stars.js" defer></script>
-    <script src="./logic-lab.js" defer></script>
+    <link rel="stylesheet" href="../style.css?v=2">
+    <script src="./stars.js?v=2" defer></script>
+    <script src="./logic-lab.js?v=2" defer></script>
   </head>
   <body>
     <header class="site-header">
@@ -33,6 +33,15 @@
         <h1 id="logic-title">Logik-Labor</h1>
         <p class="workspace-intro">Logikgatter verarbeiten die Werte 0 und 1. Wähle ein Gatter und schalte die Eingänge um, um den Ausgang zu beobachten.</p>
 
+        <section class="exercise-panel" aria-labelledby="logic-task-title">
+          <div class="exercise-heading"><h2>Wahrheitstabellen üben</h2><span class="star-progress" id="logic-stars"></span></div>
+          <p>Wähle für jede Eingangskombination den Ausgang. Sterne gelten nur für diesen Tab.</p>
+          <nav id="logic-tabs" class="task-tabs" aria-label="Aufgabe auswählen"><span class="task-loading">Aufgaben werden geladen. Falls sie nicht erscheinen, lade die Seite neu und aktiviere JavaScript.</span></nav>
+          <h3 id="logic-task-title"></h3>
+          <p id="logic-task-description"></p>
+          <div id="logic-cases" class="exercise-cases"></div>
+          <p id="logic-task-feedback" role="status" aria-live="polite"></p>
+        </section>
         <div class="demo-panel">
           <div class="gate-layout">
             <div>
@@ -58,15 +67,6 @@
             <p id="logic-explanation">Ausgang<span>UND gibt nur dann 1 aus, wenn beide Eingänge 1 sind.</span></p>
           </div>
         </div>
-        <section class="exercise-panel" aria-labelledby="logic-task-title">
-          <div class="exercise-heading"><h2>Wahrheitstabellen üben</h2><span class="star-progress" id="logic-stars"></span></div>
-          <p>Wähle für jede Eingangskombination den Ausgang. Sterne gelten nur für diesen Tab.</p>
-          <nav id="logic-tabs" class="task-tabs" aria-label="Aufgabe auswählen"></nav>
-          <h3 id="logic-task-title"></h3>
-          <p id="logic-task-description"></p>
-          <div id="logic-cases" class="exercise-cases"></div>
-          <p id="logic-task-feedback" role="status" aria-live="polite"></p>
-        </section>
       </section>
 
       <footer class="site-footer">Grundlagenfach Informatik · Kleine Apps, grosse Ideen</footer>

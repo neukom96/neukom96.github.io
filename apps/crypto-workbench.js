@@ -373,13 +373,7 @@ function renderCryptoTabs() {
   const tabs = document.querySelector("#crypto-tabs");
   tabs.replaceChildren();
   cryptoTasks.forEach((task, index) => {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "task-tab";
-    button.classList.toggle("is-solved", StarProgress.has("crypto", index));
-    button.setAttribute("aria-current", index === cryptoTaskIndex ? "step" : "false");
-    button.setAttribute("aria-label", `Aufgabe ${index + 1}: ${task.title}`);
-    button.textContent = `${index + 1}${StarProgress.has("crypto", index) ? " ★" : ""}`;
+    const button = createTaskTab({ topic: "crypto", index, title: task.title, active: index === cryptoTaskIndex });
     button.addEventListener("click", () => {
       cryptoTaskIndex = index;
       renderCryptoTask();

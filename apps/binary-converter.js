@@ -66,13 +66,7 @@ function renderBinaryTabs() {
   const tabs = document.querySelector("#binary-tabs");
   tabs.replaceChildren();
   binaryTasks.forEach((task, index) => {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "task-tab";
-    button.classList.toggle("is-solved", StarProgress.has("binary", index));
-    button.setAttribute("aria-current", index === binaryTaskIndex ? "step" : "false");
-    button.setAttribute("aria-label", `Aufgabe ${index + 1}: ${task.title}`);
-    button.textContent = `${index + 1}${StarProgress.has("binary", index) ? " ★" : ""}`;
+    const button = createTaskTab({ topic: "binary", index, title: task.title, active: index === binaryTaskIndex });
     button.addEventListener("click", () => {
       binaryTaskIndex = index;
       renderBinaryTask();

@@ -249,14 +249,7 @@ function startLab(currentLab) {
   function renderTabs() {
     taskTabs.replaceChildren();
     currentLab.tasks.forEach((task, index) => {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.className = "task-tab";
-      button.classList.toggle("is-solved", StarProgress.has(labKey, index));
-      button.setAttribute("aria-current", index === taskIndex ? "step" : "false");
-      button.setAttribute("aria-label", `Aufgabe ${index + 1}: ${task.title}${StarProgress.has(labKey, index) ? ", gelöst" : ""}`);
-      button.title = task.title;
-      button.textContent = `${index + 1}${StarProgress.has(labKey, index) ? " ★" : ""}`;
+      const button = createTaskTab({ topic: labKey, index, title: task.title, active: index === taskIndex });
       button.addEventListener("click", () => {
         taskIndex = index;
         render();
@@ -268,7 +261,7 @@ function startLab(currentLab) {
   }
 
   function addModule(id, index) {
-    if (!Object.hasOwn(currentLab.modules, id)) {
+    if (!Object.prototype.hasOwnProperty.call(currentLab.modules, id)) {
       feedback.textContent = "Unbekannter Baustein.";
       return;
     }
@@ -306,7 +299,7 @@ function startLab(currentLab) {
   });
 
   function evaluate(input, slots) {
-    let value = structuredClone(input);
+    let value = typeof structuredClone === "function" ? structuredClone(input) : JSON.parse(JSON.stringify(input));
     for (const id of slots) {
       if (id === null) return { error: "Feld noch leer" };
       try {

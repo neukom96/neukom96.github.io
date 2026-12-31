@@ -40,3 +40,23 @@ const StarProgress = (() => {
     }
   };
 })();
+
+function createTaskTab({ topic, index, title, active, locked = false, kind = "Aufgabe" }) {
+  const solved = StarProgress.has(topic, index);
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = `task-tab${title ? " has-title" : ""}`;
+  button.classList.toggle("is-solved", solved);
+  button.classList.toggle("is-locked", locked);
+  button.setAttribute("aria-current", active ? "step" : "false");
+  button.setAttribute("aria-label", `${kind} ${index + 1}${title ? `: ${title}` : ""}, ${solved ? "Stern erhalten" : "noch kein Stern"}${locked ? ", gesperrt" : ""}`);
+  const label = document.createElement("span");
+  label.className = "task-tab-label";
+  label.textContent = `${index + 1}${title ? `. ${title}` : ""}${locked ? " · gesperrt" : ""}`;
+  const star = document.createElement("span");
+  star.className = "task-tab-star";
+  star.setAttribute("aria-hidden", "true");
+  star.textContent = solved ? "★" : "☆";
+  button.append(label, star);
+  return button;
+}

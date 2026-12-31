@@ -57,13 +57,7 @@ function renderLogicTabs() {
   const tabs = document.querySelector("#logic-tabs");
   tabs.replaceChildren();
   logicTasks.forEach((task, index) => {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "task-tab";
-    button.classList.toggle("is-solved", StarProgress.has("logic", index));
-    button.setAttribute("aria-current", index === logicTaskIndex ? "step" : "false");
-    button.setAttribute("aria-label", `Aufgabe ${index + 1}: ${task.title}`);
-    button.textContent = `${index + 1}${StarProgress.has("logic", index) ? " ★" : ""}`;
+    const button = createTaskTab({ topic: "logic", index, title: task.title, active: index === logicTaskIndex });
     button.addEventListener("click", () => {
       logicTaskIndex = index;
       renderLogicTask();

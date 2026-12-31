@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="de">
+<head><meta charset="utf-8"><title>Aufgabentab-Test</title></head>
+<body>
+  <p id="result">Tests laufen …</p>
+  <script>
+    const savedStars = sessionStorage.getItem("informatik-stars-v1");
+    sessionStorage.removeItem("informatik-stars-v1");
+  </script>
+  <script src="../apps/stars.js"></script>
+  <script>
+    const result = document.querySelector("#result");
+    try {
+      const assert = (condition, message) => { if (!condition) throw new Error(message); };
+      const options = { topic: "tab-test", index: 0, title: "Testaufgabe", active: true };
+      const open = createTaskTab(options);
+      assert(open.querySelector(".task-tab-label").textContent === "1. Testaufgabe", "Aufgabentitel fehlt.");
+      assert(open.querySelector(".task-tab-star").textContent === "☆", "Offener Stern fehlt.");
+      assert(open.getAttribute("aria-current") === "step", "Aktive Aufgabe ist nicht markiert.");
+      StarProgress.award("tab-test", 0);
+      StarProgress.award("tab-test", 0);
+      const solved = createTaskTab({ ...options, active: false, locked: true });
+      assert(solved.querySelector(".task-tab-star").textContent === "★", "Erhaltener Stern fehlt.");
+      assert(solved.getAttribute("aria-label").includes("Stern erhalten"), "Sternstatus ist nicht zugänglich.");
+      assert(solved.classList.contains("is-locked") && !solved.disabled, "Gesperrte Aufgabe muss sichtbar bleiben.");
+      assert(StarProgress.count("tab-test") === 1, "Ein Stern darf nur einmal gezählt werden.");
+      result.textContent = "Alle Aufgabentab-Tests bestanden.";
+    } catch (error) {
+      result.textContent = `Test fehlgeschlagen: ${error.message}`;
+      throw error;
+    } finally {
+      if (savedStars === null) sessionStorage.removeItem("informatik-stars-v1");
+      else sessionStorage.setItem("informatik-stars-v1", savedStars);
+    }
+  </script>
+</body>
+</html>
