@@ -8,6 +8,7 @@ Eine kleine, responsive Sammlung interaktiver Lern-Apps zu Binärzahlen, Logikga
 - `style.css`: Gemeinsames Layout und Design.
 - `apps/binary-converter.html` und `apps/binary-converter.js`: Binär-Umrechner.
 - `apps/logic-lab.html` und `apps/logic-lab.js`: Logikgatter.
+- `apps/alu-builder.html` und `apps/alu-builder.js`: Top-down-Drag-and-drop-Arbeitsfläche mit festen Ein- und Ausgängen zum Verbinden von Logikgattern, Addierern und einer kleinen ALU.
 - `apps/informatics-quiz.html` und `apps/informatics-quiz.js`: Informatik-Quiz.
 
 ## Lokal starten

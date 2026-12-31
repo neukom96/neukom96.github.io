@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f7f4">
+    <meta name="description" content="Baue Halbaddierer, Volladdierer und eine kleine ALU aus Logikgattern.">
+    <title>ALU-Werkstatt | Grundlagenfach Informatik</title>
+    <link rel="stylesheet" href="../style.css">
+    <script src="./alu-builder.js" defer></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="../index.html">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M5 5.5h5v5H5zm9 0h5v5h-5zm-9 9h5v5H5zm9 0h5v5h-5z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        Informatik entdecken
+      </a>
+      <span class="header-note">Interaktive Lern-Apps</span>
+    </header>
+
+    <main class="container alu-container">
+      <section class="workspace" aria-labelledby="alu-title">
+        <a class="back-button" href="../index.html">
+          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M16 10H5m5 5-5-5 5-5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Alle Lern-Apps
+        </a>
+        <p class="eyebrow">Logik &amp; Schaltungen</p>
+        <h1 id="alu-title">ALU-Werkstatt</h1>
+        <p class="workspace-intro">Baue deine Schaltung von oben nach unten: Die Eingänge sind oben und die Ausgänge unten fest im Canvas platziert. Ziehe nur Logikgatter auf die Arbeitsfläche und verbinde die Anschlüsse.</p>
+
+        <div class="alu-progress" aria-label="Aufgabenfortschritt">
+          <span id="task-progress">0 von 3 Aufgaben gelöst</span>
+          <div class="alu-progress-track" aria-hidden="true"><span id="task-progress-fill"></span></div>
+        </div>
+        <nav class="challenge-list" id="challenge-list" aria-label="Aufgaben auswählen"></nav>
+
+        <section class="challenge-panel" aria-labelledby="challenge-title">
+          <div class="challenge-heading">
+            <div>
+              <p class="app-topic" id="challenge-level"></p>
+              <h2 id="challenge-title"></h2>
+            </div>
+            <span class="challenge-status" id="challenge-status">Noch offen</span>
+          </div>
+          <p class="challenge-description" id="challenge-description"></p>
+          <div class="challenge-hint" id="challenge-hint"></div>
+
+          <div class="builder-layout">
+            <aside class="component-sidebar" aria-labelledby="component-title">
+              <h3 id="component-title">Logikgatter</h3>
+              <p>Ziehe die benötigten Gatter zwischen die festen Ein- und Ausgänge.</p>
+              <div class="component-palette" id="component-palette"></div>
+              <div class="connection-help">
+                <strong>Verbinden</strong>
+                <span>Ziehe vom Ausgang eines Bausteins zu einem freien Eingang. Ausgänge dürfen mehrere Verbindungen haben.</span>
+              </div>
+            </aside>
+            <section class="circuit-workspace" aria-labelledby="canvas-title">
+              <div class="canvas-heading">
+                <div>
+                  <h3 id="canvas-title">Arbeitsfläche</h3>
+                  <p>Eingänge oben · Ausgänge unten · Signalfluss nach unten</p>
+                </div>
+                <button class="button secondary clear-circuit" id="clear-circuit" type="button">Leeren</button>
+              </div>
+              <div class="circuit-scroll">
+                <div class="circuit-canvas" id="circuit-canvas" aria-label="Schaltungs-Arbeitsfläche">
+                  <svg class="wire-layer" id="wire-layer" role="group" aria-label="Schaltungs-Verbindungen"></svg>
+                  <div class="circuit-node-layer" id="circuit-nodes"></div>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <div class="tester-panel">
+            <div class="tester-heading">
+              <div>
+                <h3>Schaltung testen</h3>
+                <p>Schalte die Eingänge um und beobachte den Ausgang.</p>
+              </div>
+              <div id="alu-mode-wrap" hidden>
+                <label class="field-label" for="alu-mode">ALU-Operation</label>
+                <select class="select-field" id="alu-mode">
+                  <option value="AND">UND</option>
+                  <option value="OR">ODER</option>
+                  <option value="XOR">XOR</option>
+                  <option value="ADD">Addieren</option>
+                </select>
+              </div>
+            </div>
+            <div class="bit-row" id="alu-inputs" aria-label="Schaltungseingänge"></div>
+            <div class="logic-result alu-result" aria-live="polite">
+              <span class="result-bit" id="alu-output">0</span>
+              <p id="alu-output-label">Ausgang<span>Ändere die Eingänge oder wähle ein anderes Gatter.</span></p>
+            </div>
+          </div>
+
+          <div class="truth-table-wrap">
+            <div class="truth-table-heading">
+              <h3>Wahrheitstabelle</h3>
+              <span>Vergleich von Soll und Ist</span>
+            </div>
+            <div class="table-scroll">
+              <table class="truth-table" id="truth-table"></table>
+            </div>
+          </div>
+          <div class="challenge-actions">
+            <p id="challenge-feedback" aria-live="polite">Baue deine Schaltung in den Strukturbaum und prüfe sie.</p>
+            <button class="button" id="check-circuit" type="button">Schaltung prüfen</button>
+          </div>
+        </section>
+      </section>
+
+      <footer class="site-footer">Grundlagenfach Informatik · Kleine Apps, grosse Ideen</footer>
+    </main>
+  </body>
+</html>
