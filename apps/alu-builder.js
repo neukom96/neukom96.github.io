@@ -316,7 +316,7 @@ function renderInputs() {
       inputValues[input] = !inputValues[input];
       button.setAttribute("aria-checked", String(inputValues[input]));
       button.textContent = inputValues[input] ? "1" : "0";
-      circuitNodes.querySelectorAll(".node-input").forEach((node) => {
+      circuitInputs.querySelectorAll(".node-input").forEach((node) => {
         if (node.dataset.input === input) node.querySelector(".source-value").textContent = inputValues[input] ? "1" : "0";
       });
       updateCircuit();
