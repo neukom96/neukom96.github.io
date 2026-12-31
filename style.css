@@ -677,7 +677,7 @@ h1 {
 .canvas-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
 .canvas-heading .button { min-height: 34px; padding: 0 10px; font-size: 10px; }
 .circuit-scroll { overflow: auto; border: 1px solid #e1e8e2; border-radius: 10px; background-color: #fff; background-image: radial-gradient(#dfe6e0 1px, transparent 1px); background-size: 18px 18px; }
-.circuit-canvas { position: relative; width: 100%; min-width: 1000px; min-height: 800px; overflow: hidden; }
+.circuit-canvas { position: relative; width: 1000px; min-width: 1000px; height: 800px; min-height: 800px; overflow: hidden; }
 .wire-layer { position: absolute; z-index: 1; inset: 0; overflow: visible; pointer-events: none; }
 .circuit-wire, .wire-preview { fill: none; stroke: #7d9f88; stroke-linecap: round; stroke-width: 3; pointer-events: stroke; }
 .circuit-wire { cursor: pointer; }
