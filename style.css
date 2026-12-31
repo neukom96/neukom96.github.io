@@ -692,6 +692,7 @@ h1 {
 .node-input .node-header { color: var(--green-dark); cursor: default; }
 .node-gate .node-header { color: var(--blue-ink); cursor: grab; pointer-events: auto; }
 .node-output .node-header { color: var(--gold-ink); cursor: default; }
+.node-input .node-header, .node-output .node-header { padding-right: 12px; padding-left: 12px; }
 .remove-node { position: absolute; top: 50%; right: 6px; display: grid; width: 22px; height: 22px; place-items: center; padding: 0; border: 0; border-radius: 7px; color: var(--muted); background: transparent; font-size: 17px; cursor: pointer; transform: translateY(-50%); }
 .remove-node:hover { color: #9c3d2c; background: #fbefec; }
 .node-body { position: relative; display: flex; min-height: 60px; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 13px; }

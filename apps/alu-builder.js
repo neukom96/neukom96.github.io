@@ -170,14 +170,21 @@ function renderCircuit() {
   const width = circuitCanvas.clientWidth;
   const inputNodes = state.nodes.filter((node) => node.type === "INPUT");
   const outputNodes = state.nodes.filter((node) => node.type === "OUTPUT");
+  const outputGap = 14;
+  const outputWidth = Math.min(
+    174,
+    (width - 32 - outputGap * Math.max(outputNodes.length - 1, 0)) / outputNodes.length
+  );
+  const outputRowWidth = outputWidth * outputNodes.length + outputGap * (outputNodes.length - 1);
+  const outputStart = (width - outputRowWidth) / 2;
   inputNodes.forEach((node, index) => {
     const gap = (width - 174 * inputNodes.length) / (inputNodes.length + 1);
     node.x = gap * (index + 1) + 174 * index;
     node.y = 25;
   });
   outputNodes.forEach((node, index) => {
-    const gap = (width - 174 * outputNodes.length) / (outputNodes.length + 1);
-    node.x = gap * (index + 1) + 174 * index;
+    node.width = outputWidth;
+    node.x = outputStart + (outputWidth + outputGap) * index;
     node.y = circuitCanvas.clientHeight - 120;
   });
   circuitNodes.replaceChildren();
@@ -198,6 +205,7 @@ function renderNode(node) {
   if (node.type === "INPUT") element.dataset.input = node.input;
   element.style.left = `${node.x}px`;
   element.style.top = `${node.y}px`;
+  if (node.type === "OUTPUT") element.style.width = `${node.width}px`;
 
   const header = document.createElement("header");
   header.className = "node-header";
