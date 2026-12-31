@@ -7,6 +7,7 @@
     <meta name="description" content="Dezimalzahlen in Binärzahlen umrechnen und verstehen.">
     <title>Binär-Umrechner | Grundlagenfach Informatik</title>
     <link rel="stylesheet" href="../style.css">
+    <script src="./stars.js" defer></script>
     <script src="./binary-converter.js" defer></script>
   </head>
   <body>
@@ -48,6 +49,15 @@
           <p class="helper-text" id="binary-feedback" aria-live="polite">42 im Zehnersystem entspricht 00101010 im Binärsystem.</p>
           <button class="button secondary" id="random-number" type="button">Zufallszahl ausprobieren</button>
         </div>
+        <section class="exercise-panel" aria-labelledby="binary-task-title">
+          <div class="exercise-heading"><h2>Übungen</h2><span class="star-progress" id="binary-stars"></span></div>
+          <p>Alle drei Antworten müssen stimmen. Sterne gelten nur für diesen Tab.</p>
+          <nav id="binary-tabs" class="task-tabs" aria-label="Aufgabe auswählen"></nav>
+          <h3 id="binary-task-title"></h3>
+          <p id="binary-task-description"></p>
+          <div id="binary-cases" class="exercise-cases"></div>
+          <p id="binary-task-feedback" role="status" aria-live="polite"></p>
+        </section>
       </section>
 
       <footer class="site-footer">Grundlagenfach Informatik · Kleine Apps, grosse Ideen</footer>

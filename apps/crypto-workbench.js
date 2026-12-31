@@ -12,11 +12,18 @@ const testSummary = document.querySelector("#test-summary");
 const testsPanel = document.querySelector(".crypto-tests");
 const connections = [];
 const modules = [];
-const testCases = [
-  { input: "HALLO", expected: "KDOOR" },
-  { input: "ABC XYZ", expected: "DEF ABC" },
-  { input: "INFORMATIK", expected: "LQIRUPDWLN" }
+const cryptoTasks = [
+  { title: "Buchstaben als Zahlen", description: "Verbinde die Eingabe mit Buchstabe → Zahl und gib die Zahlen aus.", path: ["encode"], shifts: [], expected: ["0 1 2", "23 24 25", "7 0 11 11 14", "7 8 !"] },
+  { title: "Zahlen verschieben", description: "Wandle Buchstaben in Zahlen um und addiere 3 modulo 26. Gib die Zahlen aus.", path: ["encode", "shift"], shifts: [3], expected: ["3 4 5", "0 1 2", "10 3 14 14 17", "10 11 !"] },
+  { title: "Zurück zu Buchstaben", description: "Wandle Buchstaben in Zahlen und ohne Verschiebung wieder zurück.", path: ["encode", "decode"], shifts: [], expected: ["ABC", "XYZ", "HALLO", "HI!"] },
+  { title: "Verschiebung +1", description: "Baue eine Chiffre mit Verschiebung +1.", path: ["encode", "shift", "decode"], shifts: [1], expected: ["BCD", "YZA", "IBMMP", "IJ!"] },
+  { title: "Verschiebung +3", description: "Baue eine Chiffre mit Verschiebung +3.", path: ["encode", "shift", "decode"], shifts: [3], expected: ["DEF", "ABC", "KDOOR", "KL!"] },
+  { title: "Rückwärts verschieben", description: "Verschiebe die Buchstaben mit der bekannten Konstante −1.", path: ["encode", "shift", "decode"], shifts: [-1], expected: ["ZAB", "WXY", "GZKKN", "GH!"] },
+  { title: "Knobelaufgabe: halbes Alphabet", description: "Verschiebe jeden Buchstaben um 13 Positionen.", path: ["encode", "shift", "decode"], shifts: [13], expected: ["NOP", "KLM", "UNYYB", "UV!"] },
+  { title: "Knobelaufgabe: zwei Schritte", description: "Verschiebe zuerst um +5 und anschliessend um +8. Nutze dafür zwei verbundene Verschiebungsmodule.", path: ["encode", "shift", "shift", "decode"], shifts: [5, 8], expected: ["NOP", "KLM", "UNYYB", "UV!"] }
 ];
+const cryptoInputs = ["ABC", "XYZ", "HALLO", "HI!"];
+let cryptoTaskIndex = 0;
 let nextId = 1;
 let selectedOutput = null;
 let dragType = null;
@@ -330,15 +337,17 @@ function setFeedback(message, type = "") {
 }
 
 function updateTestCases() {
+  const task = cryptoTasks[cryptoTaskIndex];
   let passed = 0;
   testCasesBody.replaceChildren();
-  testCases.forEach((testCase) => {
-    const evaluation = evaluate(testCase.input);
+  cryptoInputs.forEach((input, index) => {
+    const expected = task.expected[index];
+    const evaluation = evaluate(input);
     const actual = evaluation.complete ? toDisplay(evaluation.tokens, evaluation.outputType).primary : "—";
-    const isPass = actual === testCase.expected;
+    const isPass = actual === expected;
     if (isPass) passed += 1;
     const row = document.createElement("tr");
-    [testCase.input, testCase.expected, actual].forEach((text) => {
+    [input, expected, actual].forEach((text) => {
       const cell = document.createElement("td");
       cell.textContent = text;
       row.append(cell);
@@ -355,12 +364,63 @@ function updateTestCases() {
     row.append(statusCell);
     testCasesBody.append(row);
   });
-  testSummary.textContent = `${passed} von ${testCases.length} richtig`;
-  testsPanel.classList.toggle("crypto-tests-all-pass", passed === testCases.length);
-  testsPanel.classList.toggle("crypto-tests-some-fail", passed < testCases.length);
+  testSummary.textContent = `${passed} von ${cryptoInputs.length} richtig`;
+  testsPanel.classList.toggle("crypto-tests-all-pass", passed === cryptoInputs.length);
+  testsPanel.classList.toggle("crypto-tests-some-fail", passed < cryptoInputs.length);
 }
 
+function renderCryptoTabs() {
+  const tabs = document.querySelector("#crypto-tabs");
+  tabs.replaceChildren();
+  cryptoTasks.forEach((task, index) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "task-tab";
+    button.classList.toggle("is-solved", StarProgress.has("crypto", index));
+    button.setAttribute("aria-current", index === cryptoTaskIndex ? "step" : "false");
+    button.setAttribute("aria-label", `Aufgabe ${index + 1}: ${task.title}`);
+    button.textContent = `${index + 1}${StarProgress.has("crypto", index) ? " ★" : ""}`;
+    button.addEventListener("click", () => {
+      cryptoTaskIndex = index;
+      renderCryptoTask();
+      tabs.children[index].focus();
+    });
+    tabs.append(button);
+  });
+  document.querySelector("#crypto-stars").textContent = `★ ${StarProgress.count("crypto")} / ${cryptoTasks.length}`;
+}
+
+function renderCryptoTask() {
+  const task = cryptoTasks[cryptoTaskIndex];
+  document.querySelector("#crypto-task-title").textContent = task.title;
+  document.querySelector("#crypto-task-description").textContent = task.description;
+  document.querySelector("#crypto-task-feedback").textContent = "";
+  renderCryptoTabs();
+  updateTestCases();
+}
+
+document.querySelector("#check-crypto-task").addEventListener("click", () => {
+  const task = cryptoTasks[cryptoTaskIndex];
+  const evaluations = cryptoInputs.map((input) => evaluate(input));
+  const path = evaluations[0].path.map((id) => modules.find((module) => module.id === id));
+  const types = path.map((module) => module.type);
+  const shifts = path.filter((module) => module.type === "shift").map((module) => module.shift);
+  const correctPath = JSON.stringify(types) === JSON.stringify(task.path) && JSON.stringify(shifts) === JSON.stringify(task.shifts);
+  const correctOutputs = evaluations.every((evaluation, index) =>
+    evaluation.complete && toDisplay(evaluation.tokens, evaluation.outputType).primary === task.expected[index]
+  );
+  const message = document.querySelector("#crypto-task-feedback");
+  if (correctPath && correctOutputs) {
+    StarProgress.award("crypto", cryptoTaskIndex);
+    message.textContent = "Geschafft! Alle Testfälle und der geforderte Aufbau stimmen. Stern erhalten!";
+    renderCryptoTabs();
+  } else {
+    message.textContent = "Noch nicht ganz: Prüfe die Testfälle und die geforderten Bausteine und Konstanten.";
+  }
+});
+
 function updatePipeline() {
+  document.querySelector("#crypto-task-feedback").textContent = "";
   const text = plaintextInput.value;
   const evaluation = renderTrace(text);
   nodeLayer.querySelectorAll(".crypto-module-node").forEach((node) => {
@@ -546,3 +606,4 @@ window.addEventListener("resize", () => {
 });
 
 document.querySelector("#reset-crypto").click();
+renderCryptoTask();

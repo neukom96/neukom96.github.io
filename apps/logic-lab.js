@@ -38,3 +38,88 @@ document.querySelectorAll(".bit-toggle").forEach((button) => {
 
 gateSelect.addEventListener("change", updateLogic);
 updateLogic();
+
+const logicTasks = [
+  { title: "UND", description: "Der Ausgang ist 1, wenn beide Eingänge 1 sind.", expected: (a, b) => a && b },
+  { title: "ODER", description: "Der Ausgang ist 1, wenn mindestens ein Eingang 1 ist.", expected: (a, b) => a || b },
+  { title: "XOR", description: "Der Ausgang ist 1, wenn die Eingänge verschieden sind.", expected: (a, b) => a !== b },
+  { title: "NAND", description: "Kehre das Ergebnis von UND um.", expected: (a, b) => !(a && b) },
+  { title: "NOR", description: "Kehre das Ergebnis von ODER um.", expected: (a, b) => !(a || b) },
+  { title: "XNOR", description: "Der Ausgang ist 1, wenn beide Eingänge gleich sind.", expected: (a, b) => a === b },
+  { title: "Knobelaufgabe: Implikation", description: "A → B ist nur falsch, wenn A = 1 und B = 0.", expected: (a, b) => !a || b },
+  { title: "Knobelaufgabe: Sperre", description: "Der Ausgang ist 1, wenn A = 1 und B = 0.", expected: (a, b) => a && !b }
+];
+const logicCases = [[false, false], [false, true], [true, false], [true, true]];
+const logicAnswers = logicTasks.map(() => logicCases.map(() => ""));
+let logicTaskIndex = 0;
+
+function renderLogicTabs() {
+  const tabs = document.querySelector("#logic-tabs");
+  tabs.replaceChildren();
+  logicTasks.forEach((task, index) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "task-tab";
+    button.classList.toggle("is-solved", StarProgress.has("logic", index));
+    button.setAttribute("aria-current", index === logicTaskIndex ? "step" : "false");
+    button.setAttribute("aria-label", `Aufgabe ${index + 1}: ${task.title}`);
+    button.textContent = `${index + 1}${StarProgress.has("logic", index) ? " ★" : ""}`;
+    button.addEventListener("click", () => {
+      logicTaskIndex = index;
+      renderLogicTask();
+      tabs.children[index].focus();
+    });
+    tabs.append(button);
+  });
+  document.querySelector("#logic-stars").textContent = `★ ${StarProgress.count("logic")} / ${logicTasks.length}`;
+}
+
+function checkLogicTask() {
+  const task = logicTasks[logicTaskIndex];
+  let correct = 0;
+  document.querySelectorAll("#logic-cases .exercise-case").forEach((row, index) => {
+    const answer = logicAnswers[logicTaskIndex][index];
+    const isCorrect = answer !== "" && Number(answer) === Number(task.expected(...logicCases[index]));
+    if (isCorrect) correct += 1;
+    row.querySelector(".case-status").textContent = !answer ? "Offen" : isCorrect ? "✓ Richtig" : "✗ Noch nicht";
+    row.querySelector(".case-status").className = `case-status ${!answer ? "" : isCorrect ? "case-pass" : "case-fail"}`;
+  });
+  if (correct === logicCases.length) StarProgress.award("logic", logicTaskIndex);
+  document.querySelector("#logic-task-feedback").textContent = `${correct} von ${logicCases.length} richtig${correct === logicCases.length ? " · Stern erhalten!" : ""}`;
+  renderLogicTabs();
+}
+
+function renderLogicTask() {
+  const task = logicTasks[logicTaskIndex];
+  document.querySelector("#logic-task-title").textContent = task.title;
+  document.querySelector("#logic-task-description").textContent = task.description;
+  const cases = document.querySelector("#logic-cases");
+  cases.replaceChildren();
+  logicCases.forEach(([a, b], index) => {
+    const row = document.createElement("div");
+    row.className = "exercise-case";
+    const label = document.createElement("label");
+    label.textContent = `A = ${Number(a)}, B = ${Number(b)} →`;
+    const select = document.createElement("select");
+    select.className = "select-field";
+    select.setAttribute("aria-label", `Ausgang für A ${Number(a)} und B ${Number(b)}`);
+    [["", "?"], ["0", "0"], ["1", "1"]].forEach(([value, text]) => {
+      const option = document.createElement("option");
+      option.value = value;
+      option.textContent = text;
+      select.append(option);
+    });
+    select.value = logicAnswers[logicTaskIndex][index];
+    select.addEventListener("change", () => {
+      logicAnswers[logicTaskIndex][index] = select.value;
+      checkLogicTask();
+    });
+    const status = document.createElement("span");
+    status.className = "case-status";
+    label.append(select);
+    row.append(label, status);
+    cases.append(row);
+  });
+  checkLogicTask();
+}
+renderLogicTask();

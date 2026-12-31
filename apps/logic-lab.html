@@ -7,6 +7,7 @@
     <meta name="description" content="UND-, ODER- und XOR-Logikgatter interaktiv ausprobieren.">
     <title>Logik-Labor | Grundlagenfach Informatik</title>
     <link rel="stylesheet" href="../style.css">
+    <script src="./stars.js" defer></script>
     <script src="./logic-lab.js" defer></script>
   </head>
   <body>
@@ -57,6 +58,15 @@
             <p id="logic-explanation">Ausgang<span>UND gibt nur dann 1 aus, wenn beide Eingänge 1 sind.</span></p>
           </div>
         </div>
+        <section class="exercise-panel" aria-labelledby="logic-task-title">
+          <div class="exercise-heading"><h2>Wahrheitstabellen üben</h2><span class="star-progress" id="logic-stars"></span></div>
+          <p>Wähle für jede Eingangskombination den Ausgang. Sterne gelten nur für diesen Tab.</p>
+          <nav id="logic-tabs" class="task-tabs" aria-label="Aufgabe auswählen"></nav>
+          <h3 id="logic-task-title"></h3>
+          <p id="logic-task-description"></p>
+          <div id="logic-cases" class="exercise-cases"></div>
+          <p id="logic-task-feedback" role="status" aria-live="polite"></p>
+        </section>
       </section>
 
       <footer class="site-footer">Grundlagenfach Informatik · Kleine Apps, grosse Ideen</footer>

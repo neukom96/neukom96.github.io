@@ -7,6 +7,7 @@
     <meta name="description" content="Teste dein Wissen zu Bits, Binärzahlen und Algorithmen.">
     <title>Informatik-Quiz | Grundlagenfach Informatik</title>
     <link rel="stylesheet" href="../style.css">
+    <script src="./stars.js" defer></script>
     <script src="./informatics-quiz.js" defer></script>
   </head>
   <body>
@@ -30,9 +31,10 @@
         </a>
         <p class="eyebrow">Wissen testen</p>
         <h1 id="quiz-title">Informatik-Quiz</h1>
-        <p class="workspace-intro">Drei kurze Fragen. Wähle jeweils eine Antwort aus und schau, was du schon weißt.</p>
+        <p class="workspace-intro">Acht Fragen von Einstieg bis Knobelaufgabe. Für jede richtig beantwortete Frage erhältst du einen Stern für diesen Tab.</p>
 
         <div class="demo-panel" id="quiz-panel">
+          <nav id="quiz-tabs" class="task-tabs" aria-label="Frage auswählen"></nav>
           <div class="quiz-topline">
             <span id="quiz-counter">Frage 1 von 3</span>
             <span id="quiz-score">Punkte: 0</span>
@@ -43,6 +45,7 @@
           <p class="quiz-feedback" id="quiz-feedback" aria-live="polite"></p>
           <div class="quiz-footer">
             <span class="quiz-score">Eine Frage nach der anderen – du schaffst das.</span>
+            <button class="button secondary" id="quiz-retry" type="button" hidden>Erneut versuchen</button>
             <button class="button" id="quiz-next" type="button" disabled>Weiter</button>
           </div>
         </div>

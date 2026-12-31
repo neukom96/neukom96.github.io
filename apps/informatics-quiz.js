@@ -16,7 +16,12 @@ const questions = [
     answers: ["Ein Bauteil im Computer", "Eine Folge von Anweisungen", "Eine Programmiersprache"],
     correct: 1,
     explanation: "Ein Algorithmus ist eine eindeutige Folge von Schritten zur Lösung einer Aufgabe."
-  }
+  },
+  { question: "Welche Dezimalzahl entspricht 1010₂?", answers: ["8", "10", "12"], correct: 1, explanation: "1010₂ = 8 + 2 = 10." },
+  { question: "Wann gibt ein UND-Gatter 1 aus?", answers: ["Wenn beide Eingänge 1 sind", "Wenn mindestens ein Eingang 1 ist", "Wenn beide Eingänge verschieden sind"], correct: 0, explanation: "Bei UND müssen beide Eingänge 1 sein." },
+  { question: "Was macht DNS?", answers: ["Es sortiert Tabellen", "Es übersetzt Namen in IP-Adressen", "Es verdoppelt Daten"], correct: 1, explanation: "DNS ordnet Namen unter anderem IP-Adressen zu." },
+  { question: "Knobelaufgabe: Wie viele verschiedene Werte kann ein Byte darstellen?", answers: ["8", "255", "256"], correct: 2, explanation: "Acht Bits ermöglichen 2⁸ = 256 verschiedene Kombinationen." },
+  { question: "Knobelaufgabe: Welche SQL-Klausel filtert Zeilen?", answers: ["WHERE", "ORDER BY", "SELECT"], correct: 0, explanation: "WHERE schränkt die ausgewählten Zeilen ein; ORDER BY sortiert." }
 ];
 
 const quizPanel = document.querySelector("#quiz-panel");
@@ -28,19 +33,42 @@ const quizQuestion = document.querySelector("#quiz-question");
 const quizAnswers = document.querySelector("#quiz-answers");
 const quizFeedback = document.querySelector("#quiz-feedback");
 const quizNext = document.querySelector("#quiz-next");
+const quizRetry = document.querySelector("#quiz-retry");
 let questionIndex = 0;
 let score = 0;
 let answered = false;
+let answers = Array(questions.length).fill(null);
+
+function renderTabs() {
+  const tabs = document.querySelector("#quiz-tabs");
+  tabs.replaceChildren();
+  questions.forEach((question, index) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "task-tab";
+    button.classList.toggle("is-solved", StarProgress.has("quiz", index));
+    button.setAttribute("aria-current", index === questionIndex ? "step" : "false");
+    button.setAttribute("aria-label", `Frage ${index + 1}${StarProgress.has("quiz", index) ? ", gelöst" : ""}`);
+    button.textContent = `${index + 1}${StarProgress.has("quiz", index) ? " ★" : ""}`;
+    button.addEventListener("click", () => {
+      questionIndex = index;
+      renderQuestion();
+      tabs.children[index].focus();
+    });
+    tabs.append(button);
+  });
+}
 
 function renderQuestion() {
   const current = questions[questionIndex];
-  answered = false;
+  answered = answers[questionIndex] !== null;
   quizCounter.textContent = `Frage ${questionIndex + 1} von ${questions.length}`;
-  quizScore.textContent = `Punkte: ${score}`;
-  quizProgress.style.width = `${(questionIndex / questions.length) * 100}%`;
+  quizScore.textContent = `Punkte: ${score} · ★ ${StarProgress.count("quiz")} / ${questions.length}`;
+  quizProgress.style.width = `${answers.filter((answer) => answer !== null).length / questions.length * 100}%`;
   quizQuestion.textContent = current.question;
   quizFeedback.textContent = "";
-  quizNext.disabled = true;
+  quizNext.disabled = !answered;
+  quizRetry.hidden = !answered || answers[questionIndex] === current.correct;
   quizNext.textContent = questionIndex === questions.length - 1 ? "Ergebnis" : "Weiter";
   quizAnswers.replaceChildren();
 
@@ -49,14 +77,22 @@ function renderQuestion() {
     button.className = "answer-button";
     button.type = "button";
     button.textContent = answer;
+    if (answered) {
+      button.disabled = true;
+      if (answerIndex === current.correct) button.classList.add("correct");
+      if (answerIndex === answers[questionIndex] && answerIndex !== current.correct) button.classList.add("incorrect");
+    }
     button.addEventListener("click", () => chooseAnswer(answerIndex));
     quizAnswers.append(button);
   });
+  if (answered) quizFeedback.textContent = `${answers[questionIndex] === current.correct ? "Richtig!" : "Noch nicht ganz."} ${current.explanation}`;
+  renderTabs();
 }
 
 function chooseAnswer(answerIndex) {
   if (answered) return;
   answered = true;
+  answers[questionIndex] = answerIndex;
   const current = questions[questionIndex];
   const answerButtons = [...quizAnswers.querySelectorAll(".answer-button")];
   answerButtons.forEach((button, index) => {
@@ -67,12 +103,16 @@ function chooseAnswer(answerIndex) {
 
   if (answerIndex === current.correct) {
     score += 1;
+    StarProgress.award("quiz", questionIndex);
     quizFeedback.textContent = `Richtig! ${current.explanation}`;
   } else {
     quizFeedback.textContent = `Noch nicht ganz. ${current.explanation}`;
+    quizRetry.hidden = false;
   }
 
-  quizScore.textContent = `Punkte: ${score}`;
+  quizScore.textContent = `Punkte: ${score} · ★ ${StarProgress.count("quiz")} / ${questions.length}`;
+  quizProgress.style.width = `${answers.filter((answer) => answer !== null).length / questions.length * 100}%`;
+  renderTabs();
   quizNext.disabled = false;
 }
 
@@ -97,9 +137,15 @@ quizNext.addEventListener("click", () => {
   renderQuestion();
 });
 
+quizRetry.addEventListener("click", () => {
+  answers[questionIndex] = null;
+  renderQuestion();
+});
+
 document.querySelector("#quiz-restart").addEventListener("click", () => {
   questionIndex = 0;
   score = 0;
+  answers = Array(questions.length).fill(null);
   quizPanel.hidden = false;
   quizFinish.hidden = true;
   renderQuestion();

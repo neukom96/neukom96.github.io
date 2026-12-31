@@ -8,6 +8,7 @@
     <title>Chiffren-Werkstatt | Grundlagenfach Informatik</title>
     <link rel="stylesheet" href="../style.css">
     <link rel="stylesheet" href="./crypto-workbench.css">
+    <script src="./stars.js" defer></script>
     <script src="./crypto-workbench.js" defer></script>
   </head>
   <body>
@@ -32,6 +33,15 @@
         <p class="eyebrow">Kryptografie · Antike Chiffren</p>
         <h1 id="crypto-title">Chiffren-Werkstatt</h1>
         <p class="workspace-intro">Baue eine Caesar-Chiffre aus einzelnen Rechenschritten: Buchstaben werden zu Zahlen, eine Konstante wird addiert und die Zahlen werden wieder zu Buchstaben. Verbinde die Module in der richtigen Reihenfolge.</p>
+        <section class="exercise-panel" aria-labelledby="crypto-task-title">
+          <div class="exercise-heading"><h2>Aufgaben</h2><span id="crypto-stars" class="star-progress"></span></div>
+          <p>Prüfe deine Lösung für einen Stern. Die Sterne gelten nur für diesen Tab.</p>
+          <nav id="crypto-tabs" class="task-tabs" aria-label="Aufgabe auswählen"></nav>
+          <h3 id="crypto-task-title"></h3>
+          <p id="crypto-task-description"></p>
+          <p id="crypto-task-feedback" role="status" aria-live="polite"></p>
+          <button class="button secondary" id="check-crypto-task" type="button">Aufgabe prüfen</button>
+        </section>
 
         <section class="crypto-builder" aria-label="Chiffre zusammenstellen">
           <aside class="crypto-palette" aria-labelledby="module-palette-title">
@@ -124,7 +134,7 @@
             </div>
             <span id="test-summary" class="crypto-test-summary" aria-live="polite"></span>
           </div>
-          <p class="crypto-test-intro">Die Testfälle erwarten eine Caesar-Verschiebung um +3. Ändere den Schlüssel oder die Verbindungen und beobachte, welche Fälle noch stimmen.</p>
+          <p class="crypto-test-intro">Die Testfälle prüfen die Ausgabe der gewählten Aufgabe bei jeder Änderung.</p>
           <div class="crypto-test-table-wrap">
             <table class="crypto-test-table">
               <thead><tr><th scope="col">Klartext</th><th scope="col">Erwartet</th><th scope="col">Dein Ergebnis</th><th scope="col">Prüfung</th></tr></thead>

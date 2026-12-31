@@ -124,7 +124,7 @@ const labs = {
     topic: "Künstliche Intelligenz",
     intro: "Baue ein einfaches künstliches Neuron aus Gewichtung, Summe und Schwellenwert.",
     modules: {
-      weight: { label: "Gewichte anwenden", detail: "Beide Eingänge mit 1 gewichten", run: (values) => requireArray(values).map((value) => requireNumber(value) * 1) },
+      weight: { label: "Gewichte anwenden", detail: "Alle Eingänge mit 1 gewichten", run: (values) => requireArray(values).map((value) => requireNumber(value) * 1) },
       sum: { label: "Summieren", detail: "Gewichtete Werte addieren", run: (values) => requireArray(values).reduce((total, value) => total + requireNumber(value), 0) },
       threshold1: { label: "Schwelle ≥ 1", detail: "Ab 1 → 1, sonst 0", run: (value) => Number(requireNumber(value) >= 1) },
       threshold2: { label: "Schwelle ≥ 2", detail: "Ab 2 → 1, sonst 0", run: (value) => Number(requireNumber(value) >= 2) }
@@ -135,6 +135,91 @@ const labs = {
     ]
   }
 };
+
+Object.assign(labs.codierung.modules, {
+  upper: { label: "Grossbuchstaben", detail: "Text → GROSSBUCHSTABEN", run: (text) => requireText(text).toUpperCase() },
+  count: { label: "Bytes zählen", detail: "Liste → Anzahl", run: (values) => requireArray(values).length },
+  binary: { label: "Bytes zu Binär", detail: "Bytewerte → achtstellige Binärzahlen", run: (values) => requireArray(values).map((value) => {
+    if (!Number.isInteger(value) || value < 0 || value > 255) throw new ModuleInputError("Ein Bytewert muss zwischen 0 und 255 liegen.");
+    return value.toString(2).padStart(8, "0");
+  }) }
+});
+Object.assign(labs.datenbanken.modules, {
+  cheap: { label: "Preis höchstens 2", detail: "WHERE preis <= 2", run: (rows) => requireArray(rows).filter((row) => row.preis <= 2) },
+  recent: { label: "Ab 2022", detail: "WHERE jahr >= 2022", run: (rows) => requireArray(rows).filter((row) => row.jahr >= 2022) },
+  count: { label: "Zeilen zählen", detail: "SELECT COUNT(*)", run: (rows) => requireArray(rows).length }
+});
+Object.assign(labs.netzwerke.modules, {
+  mask16: { label: "/16-Maske anwenden", detail: "Die letzten zwei Oktette auf 0 setzen", run: (parts) => {
+    const octets = requireArray(parts);
+    if (octets.length !== 4 || octets.some((part) => !Number.isInteger(part) || part < 0 || part > 255)) throw new ModuleInputError("Vier IPv4-Oktette erforderlich.");
+    return [octets[0], octets[1], 0, 0];
+  } },
+  mask25: { label: "/25-Maske anwenden", detail: "Letztes Oktett auf 0 oder 128 setzen", run: (parts) => {
+    const octets = requireArray(parts);
+    if (octets.length !== 4 || octets.some((part) => !Number.isInteger(part) || part < 0 || part > 255)) throw new ModuleInputError("Vier IPv4-Oktette erforderlich.");
+    return [octets[0], octets[1], octets[2], octets[3] < 128 ? 0 : 128];
+  } }
+});
+Object.assign(labs.ki.modules, {
+  weighted: { label: "Gewichte 2 und 1", detail: "[a, b] → [2a, b]", run: (values) => {
+    const input = requireArray(values);
+    if (input.length !== 2) throw new ModuleInputError("Zwei Eingänge erforderlich.");
+    return [2 * requireNumber(input[0]), requireNumber(input[1])];
+  } },
+  subtractWeight: { label: "Gewichte 1 und −1", detail: "[a, b] → [a, −b]", run: (values) => {
+    const input = requireArray(values);
+    if (input.length !== 2) throw new ModuleInputError("Zwei Eingänge erforderlich.");
+    return [requireNumber(input[0]), -requireNumber(input[1])];
+  } },
+  threshold3: { label: "Schwelle ≥ 3", detail: "Ab 3 → 1, sonst 0", run: (value) => Number(requireNumber(value) >= 3) },
+  invert: { label: "Bit umkehren", detail: "0 → 1, 1 → 0", run: (value) => {
+    if (value !== 0 && value !== 1) throw new ModuleInputError("Dieser Baustein benötigt ein Bit.");
+    return 1 - value;
+  } }
+});
+
+labs.programmierung.tasks.push(
+  { title: "Doppelt und eins", description: "Verdopple die Eingabe und addiere danach 1.", hint: "Berechne 2x + 1.", slots: 2, tests: [{ input: 0, expected: 1 }, { input: 3, expected: 7 }, { input: -2, expected: -3 }] },
+  { title: "Klammern beachten", description: "Addiere zuerst 3 und verdopple dann das Ergebnis.", hint: "Berechne 2(x + 3).", slots: 2, tests: [{ input: 0, expected: 6 }, { input: 3, expected: 12 }, { input: -2, expected: 2 }] },
+  { title: "Schritte kombinieren", description: "Verdopple die Zahl, addiere 3 und subtrahiere 1.", hint: "Die Reihenfolge der drei Schritte ist vorgegeben.", slots: 3, tests: [{ input: 0, expected: 2 }, { input: 2, expected: 6 }, { input: -1, expected: 0 }] },
+  { title: "Abstand quadrieren", description: "Subtrahiere 1 und quadriere das Ergebnis.", hint: "Berechne (x − 1)².", slots: 2, tests: [{ input: 0, expected: 1 }, { input: 3, expected: 4 }, { input: -2, expected: 9 }] },
+  { title: "Knobelaufgabe: verschachtelte Funktion", description: "Berechne (2x + 1)² − 1.", hint: "Beginne innerhalb der Klammer und arbeite nach aussen.", slots: 4, tests: [{ input: 0, expected: 0 }, { input: 2, expected: 24 }, { input: -2, expected: 8 }] },
+  { title: "Knobelaufgabe: vier Schritte", description: "Berechne 2(x + 1)² + 3.", hint: "Addiere 1 vor dem Quadrieren.", slots: 4, tests: [{ input: 0, expected: 5 }, { input: 2, expected: 21 }, { input: -2, expected: 5 }] },
+  { title: "Funktionsnetz: drei Eingaben", description: "Berechne 2 · (A − B) + C. Verbinde die drei Eingaben mit den richtigen Anschlüssen der Funktionen.", hint: "Bei der Subtraktion gehört A zum ersten und B zum zweiten Eingang.", graph: { inputs: ["A", "B", "C"] }, tests: [{ input: { A: 7, B: 2, C: 4 }, expected: 14 }, { input: { A: 1, B: 5, C: -3 }, expected: -11 }, { input: { A: -2, B: -4, C: 6 }, expected: 10 }, { input: { A: 0, B: 0, C: 3 }, expected: 3 }] },
+  { title: "Knobelaufgabe: verzweigtes Funktionsnetz", description: "Berechne A · (B − C) + A. Verwende die Eingabe A an zwei verschiedenen Stellen.", hint: "Verbinde den Ausgang A sowohl mit der Multiplikation als auch mit der Addition.", graph: { inputs: ["A", "B", "C"] }, tests: [{ input: { A: 3, B: 7, C: 2 }, expected: 18 }, { input: { A: -2, B: 1, C: 4 }, expected: 4 }, { input: { A: 0, B: 5, C: -1 }, expected: 0 }, { input: { A: 4, B: 2, C: 6 }, expected: -12 }, { input: { A: 1, B: 4, C: 2 }, expected: 3 }] }
+);
+labs.codierung.tasks.push(
+  { title: "Hex ohne Trennzeichen", description: "Codiere Text als UTF-8 und verbinde die Hexwerte ohne Leerzeichen.", hint: "Zum Schluss brauchst du den Baustein ohne Trennzeichen.", slots: 3, tests: [{ input: "Hi", expected: "4869" }, { input: "ä", expected: "C3A4" }, { input: "A", expected: "41" }] },
+  { title: "Bytes darstellen", description: "Stelle eine Liste von Bytes als Hexwerte mit Leerzeichen dar.", hint: "Die Eingabe besteht bereits aus Bytes.", slots: 2, tests: [{ input: [0, 15, 255], expected: "00 0F FF" }, { input: [65, 66], expected: "41 42" }, { input: [], expected: "" }] },
+  { title: "UTF-8-Länge", description: "Zähle, wie viele Bytes die UTF-8-Darstellung benötigt.", hint: "Zeichen und Bytes sind nicht immer dasselbe.", slots: 2, tests: [{ input: "A", expected: 1 }, { input: "ä", expected: 2 }, { input: "🙂", expected: 4 }] },
+  { title: "Binärbytes", description: "Wandle Bytewerte in achtstellige Binärzahlen mit Leerzeichen um.", hint: "Führende Nullen gehören dazu.", slots: 2, tests: [{ input: [1, 2], expected: "00000001 00000010" }, { input: [255], expected: "11111111" }, { input: [0], expected: "00000000" }] },
+  { title: "Knobelaufgabe: Gross und Hex", description: "Wandle Text in Grossbuchstaben um und stelle seine UTF-8-Bytes als Hexwerte mit Leerzeichen dar.", hint: "Die Umwandlung in Grossbuchstaben geschieht vor dem Codieren.", slots: 4, tests: [{ input: "hi", expected: "48 49" }, { input: "ä", expected: "C3 84" }, { input: "aB", expected: "41 42" }] },
+  { title: "Knobelaufgabe: Text in Bits", description: "Codiere Text in UTF-8 und gib jedes Byte als achtstellige Binärzahl aus.", hint: "Trenne die Bytegruppen durch Leerzeichen.", slots: 3, tests: [{ input: "A", expected: "01000001" }, { input: "Hi", expected: "01001000 01101001" }, { input: "ä", expected: "11000011 10100100" }] }
+);
+labs.datenbanken.tasks.push(
+  { title: "Preise sortieren", description: "Sortiere die Früchte aufsteigend nach Preis und gib ihre Namen aus.", hint: "Sortiere vor der Auswahl der Namen.", slots: 2, tests: [{ input: fruit, expected: ["Kirsche", "Birne", "Apfel"] }, { input: [], expected: [] }, { input: [{ name: "Kiwi", preis: 2 }], expected: ["Kiwi"] }] },
+  { title: "Rote Früchte zählen", description: "Zähle die roten Früchte.", hint: "Filtere vor dem Zählen.", slots: 2, tests: [{ input: fruit, expected: 2 }, { input: [], expected: 0 }, { input: [{ farbe: "rot" }], expected: 1 }] },
+  { title: "Neue Bücher", description: "Filtere Bücher ab 2022 und gib ihre Namen aus.", hint: "2022 ist eingeschlossen.", slots: 2, tests: [{ input: books, expected: ["Mond", "Sonne"] }, { input: [{ name: "See", jahr: 2022 }], expected: ["See"] }, { input: [], expected: [] }] },
+  { title: "Günstige Früchte", description: "Filtere Früchte mit Preis höchstens 2 und gib ihre Namen aufsteigend nach Preis aus.", hint: "Zuerst filtern und sortieren, dann Namen auswählen.", slots: 3, tests: [{ input: fruit, expected: ["Kirsche", "Birne"] }, { input: [{ name: "Apfel", preis: 3 }], expected: [] }, { input: [{ name: "Kiwi", preis: 2 }], expected: ["Kiwi"] }] },
+  { title: "Knobelaufgabe: neue Sachbücher", description: "Wähle Sachbücher ab 2022 aus und sortiere ihre Namen nach absteigendem Erscheinungsjahr.", hint: "Kombiniere zwei Filter vor Sortierung und Auswahl.", slots: 4, tests: [{ input: books, expected: ["Sonne"] }, { input: [{ name: "A", kategorie: "Sachbuch", jahr: 2022 }, { name: "B", kategorie: "Sachbuch", jahr: 2024 }], expected: ["B", "A"] }, { input: [], expected: [] }] },
+  { title: "Knobelaufgabe: günstige rote Früchte", description: "Zähle Früchte, die rot sind und höchstens 2 kosten.", hint: "Beide Filter müssen vor dem Zählen angewendet werden.", slots: 3, tests: [{ input: fruit, expected: 1 }, { input: [{ farbe: "rot", preis: 3 }, { farbe: "grün", preis: 1 }], expected: 0 }, { input: [{ farbe: "rot", preis: 2 }, { farbe: "rot", preis: 1 }], expected: 2 }] }
+);
+labs.netzwerke.tasks.push(
+  { title: "DNS-Auflösung", description: "Löse den fiktiven Namen in seine IPv4-Adresse auf.", hint: "Ein DNS-Baustein genügt.", slots: 1, tests: [{ input: "schule.example", expected: "192.0.2.35" }, { input: "labor.example", expected: "203.0.113.8" }, { input: "bibliothek.example", expected: "198.51.100.42" }] },
+  { title: "Adresse zerlegen", description: "Zerlege eine IPv4-Adresse in vier numerische Oktette.", hint: "Die Ausgabe ist eine Liste.", slots: 1, tests: [{ input: "192.0.2.35", expected: [192, 0, 2, 35] }, { input: "203.0.113.8", expected: [203, 0, 113, 8] }, { input: "0.0.0.0", expected: [0, 0, 0, 0] }] },
+  { title: "Netzmaske /16", description: "Bestimme die Netzadresse zu einem /16-Präfix.", hint: "Die letzten zwei Oktette gehören zum Hostanteil.", slots: 3, tests: [{ input: "192.0.2.35", expected: "192.0.0.0" }, { input: "198.51.100.42", expected: "198.51.0.0" }, { input: "203.0.113.8", expected: "203.0.0.0" }] },
+  { title: "Knobelaufgabe: DNS und /16", description: "Löse den Namen auf und bestimme die /16-Netzadresse.", hint: "Vier Schritte führen vom Namen zur Netzadresse.", slots: 4, tests: [{ input: "schule.example", expected: "192.0.0.0" }, { input: "labor.example", expected: "203.0.0.0" }, { input: "bibliothek.example", expected: "198.51.0.0" }] },
+  { title: "Knobelaufgabe: Netzmaske /25", description: "Bestimme die Netzadresse mit Präfix /25.", hint: "Das letzte Oktett der Netzadresse ist 0 oder 128.", slots: 3, tests: [{ input: "192.0.2.127", expected: "192.0.2.0" }, { input: "192.0.2.128", expected: "192.0.2.128" }, { input: "203.0.113.255", expected: "203.0.113.128" }] }
+);
+labs.ki.tasks.push(
+  { title: "NAND-Neuron", description: "Gib 0 aus, wenn beide Eingänge 1 sind; sonst 1.", hint: "Kehre die Ausgabe des UND-Neurons um.", slots: 4, tests: [{ input: [0, 0], expected: 1 }, { input: [1, 0], expected: 1 }, { input: [1, 1], expected: 0 }] },
+  { title: "NOR-Neuron", description: "Gib nur dann 1 aus, wenn beide Eingänge 0 sind.", hint: "Kehre die Ausgabe des ODER-Neurons um.", slots: 4, tests: [{ input: [0, 0], expected: 1 }, { input: [0, 1], expected: 0 }, { input: [1, 1], expected: 0 }] },
+  { title: "Mindestens zwei von drei", description: "Bei drei Eingängen soll mindestens zwei Mal 1 zur Ausgabe 1 führen.", hint: "Alle Eingänge erhalten Gewicht 1.", slots: 3, tests: [{ input: [0, 0, 1], expected: 0 }, { input: [1, 0, 1], expected: 1 }, { input: [1, 1, 1], expected: 1 }] },
+  { title: "Drei Stimmen", description: "Gib nur dann 1 aus, wenn alle drei Eingänge 1 sind.", hint: "Welche Schwelle verlangt drei Stimmen?", slots: 3, tests: [{ input: [1, 1, 0], expected: 0 }, { input: [1, 1, 1], expected: 1 }, { input: [0, 0, 0], expected: 0 }] },
+  { title: "Knobelaufgabe: ungleiche Gewichte", description: "Gewichte den ersten Eingang doppelt und den zweiten einfach. Gib ab Summe 2 eine 1 aus.", hint: "Der erste Eingang allein reicht; der zweite allein nicht.", slots: 3, tests: [{ input: [0, 0], expected: 0 }, { input: [0, 1], expected: 0 }, { input: [1, 0], expected: 1 }, { input: [1, 1], expected: 1 }] },
+  { title: "Knobelaufgabe: hemmender Eingang", description: "Gewichte die Eingänge mit 1 und −1. Gib ab Summe 1 eine 1 aus.", hint: "Der zweite Eingang hemmt den ersten.", slots: 3, tests: [{ input: [0, 0], expected: 0 }, { input: [0, 1], expected: 0 }, { input: [1, 0], expected: 1 }, { input: [1, 1], expected: 0 }] }
+);
 
 const labKey = new URLSearchParams(location.search).get("thema");
 const lab = labs[labKey];
@@ -149,23 +234,38 @@ if (!lab) {
 }
 
 function startLab(currentLab) {
-  const taskSelect = document.querySelector("#task-select");
+  const taskTabs = document.querySelector("#task-tabs");
   const palette = document.querySelector("#module-palette");
   const slotsElement = document.querySelector("#module-slots");
   const feedback = document.querySelector("#module-feedback");
-  const state = currentLab.tasks.map((task) => Array(task.slots).fill(null));
+  const state = currentLab.tasks.map((task) => task.graph ? [] : Array(task.slots).fill(null));
+  const graph = createModuleGraph(renderResults);
   let taskIndex = 0;
   let draggedModule = null;
   document.title = `${currentLab.title} | Grundlagenfach Informatik`;
   document.querySelector("#lab-title").textContent = currentLab.title;
   document.querySelector("#lab-topic").textContent = currentLab.topic;
   document.querySelector("#lab-intro").textContent = currentLab.intro;
-  currentLab.tasks.forEach((task, index) => {
-    const option = document.createElement("option");
-    option.value = String(index);
-    option.textContent = `${index + 1}. ${task.title}`;
-    taskSelect.append(option);
-  });
+  function renderTabs() {
+    taskTabs.replaceChildren();
+    currentLab.tasks.forEach((task, index) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "task-tab";
+      button.classList.toggle("is-solved", StarProgress.has(labKey, index));
+      button.setAttribute("aria-current", index === taskIndex ? "step" : "false");
+      button.setAttribute("aria-label", `Aufgabe ${index + 1}: ${task.title}${StarProgress.has(labKey, index) ? ", gelöst" : ""}`);
+      button.title = task.title;
+      button.textContent = `${index + 1}${StarProgress.has(labKey, index) ? " ★" : ""}`;
+      button.addEventListener("click", () => {
+        taskIndex = index;
+        render();
+        taskTabs.children[index].focus();
+      });
+      taskTabs.append(button);
+    });
+    document.querySelector("#star-progress").textContent = `★ ${StarProgress.count(labKey)} / ${currentLab.tasks.length} · nur in diesem Tab`;
+  }
 
   function addModule(id, index) {
     if (!Object.hasOwn(currentLab.modules, id)) {
@@ -229,6 +329,13 @@ function startLab(currentLab) {
     document.querySelector("#task-title").textContent = task.title;
     document.querySelector("#task-description").textContent = task.description;
     document.querySelector("#task-hint").textContent = task.hint;
+    document.querySelector("#linear-layout").hidden = Boolean(task.graph);
+    document.querySelector("#graph-layout").hidden = !task.graph;
+    if (task.graph) {
+      graph.activate(taskIndex, task);
+      renderResults();
+      return;
+    }
     document.querySelector("#sample-input").textContent = display(task.tests[0].input);
     slotsElement.replaceChildren();
     slots.forEach((id, index) => {
@@ -283,12 +390,17 @@ function startLab(currentLab) {
       connector.textContent = "↓";
       slotsElement.append(connector);
     });
+    renderResults();
+  }
 
+  function renderResults() {
+    const task = currentLab.tasks[taskIndex];
+    const slots = state[taskIndex];
     const results = document.querySelector("#test-results");
     results.replaceChildren();
     let passed = 0;
     task.tests.forEach((test, index) => {
-      const actual = evaluate(test.input, slots);
+      const actual = task.graph ? graph.evaluate(test.input) : evaluate(test.input, slots);
       const success = !actual.error && JSON.stringify(actual.value) === JSON.stringify(test.expected);
       if (success) passed += 1;
       const row = document.createElement("tr");
@@ -301,15 +413,16 @@ function startLab(currentLab) {
       results.append(row);
       if (index === 0) document.querySelector("#sample-output").textContent = actual.error ? "–" : display(actual.value);
     });
-    feedback.textContent = passed === task.tests.length
-      ? `Geschafft! Alle ${passed} Testfälle stimmen.`
-      : `${passed} von ${task.tests.length} Testfällen stimmen. Die Felder verbinden sich automatisch von oben nach unten.`;
+    if (passed === task.tests.length) StarProgress.award(labKey, taskIndex);
+    renderTabs();
+    const activeFeedback = task.graph ? document.querySelector("#graph-feedback") : feedback;
+    activeFeedback.textContent = passed === task.tests.length
+      ? `Geschafft! Alle ${passed} Testfälle stimmen. Du erhältst einen Stern.`
+      : task.graph
+        ? `${passed} von ${task.tests.length} Testfällen stimmen. Prüfe Verbindungen und Eingangsreihenfolge.`
+        : `${passed} von ${task.tests.length} Testfällen stimmen. Die Felder verbinden sich automatisch von oben nach unten.`;
   }
 
-  taskSelect.addEventListener("change", () => {
-    taskIndex = Number(taskSelect.value);
-    render();
-  });
   document.querySelector("#clear-modules").addEventListener("click", () => {
     state[taskIndex].fill(null);
     render();

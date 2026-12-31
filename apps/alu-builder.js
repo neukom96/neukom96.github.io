@@ -68,6 +68,49 @@ const challenges = [
       const total = Number(A) + Number(B) + Number(Cin);
       return { AND: A && B, OR: A || B, XOR: A !== B, S: total % 2 === 1, Cout: total >= 2 };
     }
+  },
+  {
+    title: "Halbsubtrahierer",
+    level: "Aufgabe 5 · Subtraktion",
+    description: "Berechne A − B als Differenzbit und Ausleihbit.",
+    hint: "Die Differenz entspricht XOR. Ein Ausleihen ist nötig, wenn A = 0 und B = 1.",
+    inputs: ["A", "B"],
+    outputs: [{ id: "D", label: "Differenz D" }, { id: "Borrow", label: "Ausleihe" }],
+    expected: ({ A, B }) => ({ D: A !== B, Borrow: !A && B })
+  },
+  {
+    title: "2-Bit-Vergleich",
+    level: "Aufgabe 6 · Knobelaufgabe",
+    description: "Vergleiche A1A0 und B1B0. Gib aus, ob sie gleich sind und ob A grösser als B ist.",
+    hint: "Vergleiche zuerst die höherwertigen Bits. Nur bei Gleichheit entscheiden die unteren Bits.",
+    inputs: ["A1", "A0", "B1", "B0"],
+    outputs: [{ id: "EQ", label: "A = B" }, { id: "GT", label: "A > B" }],
+    expected: ({ A1, A0, B1, B0 }) => {
+      const a = 2 * Number(A1) + Number(A0);
+      const b = 2 * Number(B1) + Number(B0);
+      return { EQ: a === b, GT: a > b };
+    }
+  },
+  {
+    title: "Multiplexer",
+    level: "Aufgabe 7 · Knobelaufgabe",
+    description: "Wähle mit SEL einen von zwei Eingängen: Bei 0 kommt A, bei 1 kommt B zum Ausgang.",
+    hint: "Schalte die beiden Signalwege mit SEL und NICHT SEL frei und verbinde sie mit ODER.",
+    inputs: ["A", "B", "SEL"],
+    outputs: [{ id: "Y", label: "Ausgang Y" }],
+    expected: ({ A, B, SEL }) => ({ Y: SEL ? B : A })
+  },
+  {
+    title: "2-Bit-Addierer mit Carry-in",
+    level: "Aufgabe 8 · Knobelaufgabe",
+    description: "Addiere zwei 2-Bit-Zahlen und einen zusätzlichen Carry-in. Gib beide Summenbits und den Übertrag aus.",
+    hint: "Verbinde zwei Volladdierer und leite den unteren Übertrag an den oberen Carry-in weiter.",
+    inputs: ["A0", "B0", "A1", "B1", "Cin"],
+    outputs: [{ id: "S0", label: "Summe S0" }, { id: "S1", label: "Summe S1" }, { id: "Cout", label: "Übertrag Cout" }],
+    expected: ({ A0, B0, A1, B1, Cin }) => {
+      const total = Number(A0) + Number(B0) + 2 * Number(A1) + 2 * Number(B1) + Number(Cin);
+      return { S0: total % 2 === 1, S1: Math.floor(total / 2) % 2 === 1, Cout: total >= 4 };
+    }
   }
 ];
 
@@ -140,6 +183,7 @@ function renderChallengeNavigation() {
     challengeList.append(button);
   });
   taskProgress.textContent = `${completed.size} von ${challenges.length} Aufgaben gelöst`;
+  document.querySelector("#alu-stars").textContent = `★ ${StarProgress.count("alu")} / ${challenges.length} Sterne · nur in diesem Tab. Schaltungen und Freischaltungen werden beim Neuladen zurückgesetzt.`;
   taskProgressFill.style.width = `${completed.size / challenges.length * 100}%`;
 }
 
@@ -847,6 +891,7 @@ document.querySelector("#check-circuit").addEventListener("click", () => {
 
   if (isCorrect) {
     completed.add(activeChallenge);
+    StarProgress.award("alu", activeChallenge);
     const module = registerCompletedModule(challenge);
     challengeFeedback.textContent = module
       ? `Geschafft! Das ${module.label} ist jetzt freigeschaltet und in weiteren Aufgaben verwendbar.`

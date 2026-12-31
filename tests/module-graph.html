@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="de">
+<head><meta charset="utf-8"><title>Funktionsnetz-Test</title></head>
+<body>
+  <p id="result">Tests laufen …</p>
+  <div id="graph-layout">
+    <div id="graph-palette"></div>
+    <button id="clear-graph" type="button">Leeren</button>
+    <p id="graph-instructions"></p>
+    <div id="graph-canvas" style="position:relative;width:720px;height:640px">
+      <svg id="graph-wires"></svg><div id="graph-nodes"></div>
+    </div>
+  </div>
+  <script src="../apps/module-graph.js"></script>
+  <script>
+    const result = document.querySelector("#result");
+    try {
+      let changes = 0;
+      const graph = createModuleGraph(() => { changes += 1; });
+      const input = { A: 3, B: 7, C: 2 };
+      const task = { graph: { inputs: ["A", "B", "C"] }, tests: [{ input }] };
+      const assert = (condition, message) => { if (!condition) throw new Error(message); };
+      const click = (selector) => document.querySelector(selector).click();
+      const connect = (from, to, port) => {
+        click(`[data-graph-from="${from}"]`);
+        click(`[data-graph-to="${to}"][data-graph-input="${port}"]`);
+      };
+
+      graph.activate(0, task);
+      assert(graph.evaluate(input).error, "Eine unvollständige Schaltung muss offen sein.");
+      ["subtract", "multiply", "add"].forEach((type) => click(`[data-graph-function="${type}"]`));
+      connect("input-C", "function-0", 0);
+      connect("input-B", "function-0", 1);
+      connect("input-A", "function-1", 0);
+      connect("function-0", "function-1", 1);
+      connect("function-1", "function-2", 0);
+      connect("input-A", "function-2", 1);
+      connect("function-2", "output", 0);
+      assert(graph.evaluate(input).value === -12, "Vertauschte Subtraktionseingänge müssen anders rechnen.");
+      connect("input-B", "function-0", 0);
+      connect("input-C", "function-0", 1);
+      assert(graph.evaluate(input).value === 18, "Verzweigtes Funktionsnetz liefert ein falsches Ergebnis.");
+      assert(document.querySelectorAll(".graph-wire").length === 7, "Verzweigungen oder ersetzte Verbindungen fehlen.");
+      connect("function-2", "function-0", 0);
+      assert(document.querySelector("#graph-instructions").textContent.includes("Kreis"), "Kreise müssen abgelehnt werden.");
+      assert(graph.evaluate(input).value === 18, "Eine abgelehnte Verbindung darf das Netz nicht verändern.");
+      graph.activate(1, task);
+      assert(graph.evaluate(input).error, "Verschiedene Aufgaben benötigen getrennte Netze.");
+      graph.activate(0, task);
+      assert(graph.evaluate(input).value === 18, "Das Netz muss beim Aufgabenwechsel erhalten bleiben.");
+      click('[data-graph-node="function-1"] .graph-remove');
+      assert(graph.evaluate(input).error, "Beim Entfernen einer Funktion müssen ihre Verbindungen verschwinden.");
+      click("#clear-graph");
+      assert(!document.querySelector(".graph-node.is-function") && changes > 0, "Leeren oder Änderungsmeldung fehlgeschlagen.");
+      result.textContent = "Alle Funktionsnetz-Tests bestanden.";
+    } catch (error) {
+      result.textContent = `Test fehlgeschlagen: ${error.message}`;
+      throw error;
+    }
+  </script>
+</body>
+</html>

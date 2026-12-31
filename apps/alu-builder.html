@@ -7,6 +7,7 @@
     <meta name="description" content="Baue Halb- und Volladdierer, setze Addierermodule zusammen und entwickle eine kleine ALU.">
     <title>ALU-Werkstatt | Grundlagenfach Informatik</title>
     <link rel="stylesheet" href="../style.css">
+    <script src="./stars.js" defer></script>
     <script src="./alu-builder.js" defer></script>
   </head>
   <body>
@@ -33,9 +34,10 @@
         <p class="workspace-intro">Baue Halb- und Volladdierer, setze die freigeschalteten Module zu einem 2-Bit-Addierer zusammen und nutze sie anschliessend in einer kleinen ALU.</p>
 
         <div class="alu-progress" aria-label="Aufgabenfortschritt">
-          <span id="task-progress">0 von 4 Aufgaben gelöst</span>
+          <span id="task-progress">0 von 8 Aufgaben gelöst</span>
           <div class="alu-progress-track" aria-hidden="true"><span id="task-progress-fill"></span></div>
         </div>
+        <p id="alu-stars" aria-live="polite"></p>
         <nav class="challenge-list" id="challenge-list" aria-label="Aufgaben auswählen"></nav>
 
         <section class="challenge-panel" aria-labelledby="challenge-title">

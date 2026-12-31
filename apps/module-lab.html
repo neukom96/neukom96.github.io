@@ -7,6 +7,8 @@
     <title>Modul-Werkstatt | Grundlagenfach Informatik</title>
     <link rel="stylesheet" href="../style.css">
     <link rel="stylesheet" href="./module-lab.css">
+    <script src="./stars.js" defer></script>
+    <script src="./module-graph.js" defer></script>
     <script src="./module-lab.js" defer></script>
   </head>
   <body>
@@ -21,13 +23,16 @@
         <h1 id="lab-title">Modul-Werkstatt</h1>
         <p class="workspace-intro" id="lab-intro"></p>
         <section class="module-task" aria-labelledby="task-title">
-          <label for="task-select">Aufgabe auswählen</label>
-          <select id="task-select" class="select-field"></select>
+          <div class="module-task-heading">
+            <strong>Aufgaben</strong>
+            <span id="star-progress" class="star-progress" aria-live="polite"></span>
+          </div>
+          <nav id="task-tabs" class="task-tabs" aria-label="Aufgabe auswählen"></nav>
           <h2 id="task-title"></h2>
           <p id="task-description"></p>
           <p class="module-hint" id="task-hint"></p>
         </section>
-        <div class="module-layout">
+        <div class="module-layout" id="linear-layout">
           <aside class="module-palette" aria-labelledby="palette-title">
             <h2 id="palette-title">Bausteine</h2>
             <p>Ziehe einen Baustein in ein freies Feld oder wähle ihn per Klick oder Tastatur.</p>
@@ -45,6 +50,27 @@
               <div class="module-endpoint module-result"><strong>Ausgabe</strong><span id="sample-output">–</span></div>
             </div>
             <p id="module-feedback" class="module-feedback" role="status" aria-live="polite"></p>
+          </section>
+        </div>
+        <div class="module-layout" id="graph-layout" hidden>
+          <aside class="module-palette" aria-labelledby="graph-palette-title">
+            <h2 id="graph-palette-title">Funktionen</h2>
+            <p>Ziehe eine Funktion auf die Arbeitsfläche oder füge sie per Klick hinzu.</p>
+            <div id="graph-palette"></div>
+          </aside>
+          <section class="module-workspace" aria-labelledby="graph-canvas-title">
+            <div class="module-workspace-heading">
+              <div><h2 id="graph-canvas-title">Arbeitsfläche</h2><p>Eingaben oben · Ausgabe unten</p></div>
+              <button type="button" class="button secondary" id="clear-graph">Leeren</button>
+            </div>
+            <p id="graph-instructions">Wähle einen Ausgang und danach den passenden Eingang. Ein Ausgang darf mehrfach verbunden werden. Klicke eine Linie an, um sie zu entfernen.</p>
+            <div class="graph-scroll" tabindex="0" aria-label="Arbeitsfläche; bei schmalem Bildschirm horizontal scrollen">
+              <div id="graph-canvas" class="graph-canvas" aria-label="Funktionsnetz mit festen Ein- und Ausgaben">
+                <svg id="graph-wires" class="graph-wires" aria-label="Verbindungen"></svg>
+                <div id="graph-nodes" class="graph-nodes"></div>
+              </div>
+            </div>
+            <p id="graph-feedback" class="module-feedback" role="status" aria-live="polite"></p>
           </section>
         </div>
         <section class="module-tests" aria-labelledby="tests-title">
