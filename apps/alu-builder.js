@@ -64,6 +64,8 @@ const challengeStatus = document.querySelector("#challenge-status");
 const componentPalette = document.querySelector("#component-palette");
 const circuitCanvas = document.querySelector("#circuit-canvas");
 const circuitNodes = document.querySelector("#circuit-nodes");
+const circuitInputs = document.querySelector("#circuit-inputs");
+const circuitOutputs = document.querySelector("#circuit-outputs");
 const wireLayer = document.querySelector("#wire-layer");
 const inputsContainer = document.querySelector("#alu-inputs");
 const aluModeWrap = document.querySelector("#alu-mode-wrap");
@@ -179,7 +181,13 @@ function renderCircuit() {
     node.y = circuitCanvas.clientHeight - 120;
   });
   circuitNodes.replaceChildren();
-  state.nodes.forEach((node) => circuitNodes.append(renderNode(node)));
+  circuitInputs.replaceChildren();
+  circuitOutputs.replaceChildren();
+  circuitInputs.style.zIndex = "3";
+  circuitOutputs.style.zIndex = "3";
+  state.nodes.filter((node) => node.type === "GATE").forEach((node) => circuitNodes.append(renderNode(node)));
+  inputNodes.forEach((node) => circuitInputs.append(renderNode(node)));
+  outputNodes.forEach((node) => circuitOutputs.append(renderNode(node)));
   renderWires();
 }
 
@@ -286,7 +294,7 @@ function createPort(nodeId, direction, inputIndex) {
 }
 
 function updatePortSelection() {
-  circuitNodes.querySelectorAll("[data-output-port]").forEach((port) => {
+  circuitCanvas.querySelectorAll("[data-output-port]").forEach((port) => {
     port.classList.toggle("is-selected", port.dataset.nodeId === pendingOutput);
   });
 }
@@ -420,7 +428,7 @@ function updateCircuit() {
   const detailLine = document.createElement("span");
   detailLine.textContent = detail;
   aluOutputLabel.append(detailLine);
-  circuitNodes.querySelectorAll("[data-output-value]").forEach((node) => {
+  circuitCanvas.querySelectorAll("[data-output-value]").forEach((node) => {
     node.textContent = formatBit(result[node.dataset.outputValue]);
   });
   renderTruthTable();
@@ -492,7 +500,7 @@ function connectNodes(sourceId, targetId, inputIndex) {
 }
 
 function portPosition(nodeId, direction, inputIndex = 0) {
-  const node = circuitNodes.querySelector(`[data-node-id="${nodeId}"]`);
+  const node = circuitCanvas.querySelector(`[data-node-id="${nodeId}"]`);
   const port = direction === "output"
     ? node?.querySelector("[data-output-port]")
     : node?.querySelector(`[data-input-port="${inputIndex}"]`);
@@ -589,15 +597,17 @@ componentPalette.addEventListener("keydown", (event) => {
   createNode(item.dataset.componentType, 35 + (offset % 4) * 195, 145 + Math.floor(offset / 4) * 135);
 });
 
-circuitNodes.addEventListener("pointerdown", (event) => {
+circuitCanvas.addEventListener("pointerdown", (event) => {
   const outputPort = event.target.closest("[data-output-port]");
   if (outputPort && event.button === 0) {
     event.preventDefault();
     dragState = { kind: "wire", sourceId: outputPort.dataset.nodeId };
     pendingOutput = null;
     showWirePreview(event.clientX, event.clientY);
-    return;
   }
+});
+
+circuitNodes.addEventListener("pointerdown", (event) => {
   const header = event.target.closest(".node-header");
   if (!header || event.target.closest("button") || event.button !== 0) return;
   const nodeElement = header.closest("[data-node-id]");
