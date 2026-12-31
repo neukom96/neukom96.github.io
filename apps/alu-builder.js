@@ -233,15 +233,9 @@ function renderNode(node) {
       const input = document.createElement("div");
       input.className = "gate-input";
       input.append(createPort(node.id, "input", index));
-      const label = document.createElement("span");
-      label.textContent = `E${index + 1}`;
-      input.append(label);
       inputs.append(input);
     }
-    const symbol = document.createElement("span");
-    symbol.className = "gate-symbol";
-    symbol.textContent = node.gate;
-    body.append(inputs, symbol, createPort(node.id, "output"));
+    body.append(inputs, createPort(node.id, "output"));
   } else {
     const input = document.createElement("div");
     input.className = "output-input";
