@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#f5f7f4">
-    <meta name="description" content="Baue Halbaddierer, Volladdierer und eine kleine ALU aus Logikgattern.">
+    <meta name="description" content="Baue Halb- und Volladdierer, setze Addierermodule zusammen und entwickle eine kleine ALU.">
     <title>ALU-Werkstatt | Grundlagenfach Informatik</title>
     <link rel="stylesheet" href="../style.css">
     <script src="./alu-builder.js" defer></script>
@@ -30,10 +30,10 @@
         </a>
         <p class="eyebrow">Logik &amp; Schaltungen</p>
         <h1 id="alu-title">ALU-Werkstatt</h1>
-        <p class="workspace-intro">Baue deine Schaltung von oben nach unten: Die Eingänge sind oben und die Ausgänge unten fest im Canvas platziert. Ziehe nur Logikgatter auf die Arbeitsfläche und verbinde die Anschlüsse.</p>
+        <p class="workspace-intro">Baue Halb- und Volladdierer, setze die freigeschalteten Module zu einem 2-Bit-Addierer zusammen und nutze sie anschliessend in einer kleinen ALU.</p>
 
         <div class="alu-progress" aria-label="Aufgabenfortschritt">
-          <span id="task-progress">0 von 3 Aufgaben gelöst</span>
+          <span id="task-progress">0 von 4 Aufgaben gelöst</span>
           <div class="alu-progress-track" aria-hidden="true"><span id="task-progress-fill"></span></div>
         </div>
         <nav class="challenge-list" id="challenge-list" aria-label="Aufgaben auswählen"></nav>
@@ -51,8 +51,8 @@
 
           <div class="builder-layout">
             <aside class="component-sidebar" aria-labelledby="component-title">
-              <h3 id="component-title">Logikgatter</h3>
-              <p>Ziehe die benötigten Gatter zwischen die festen Ein- und Ausgänge.</p>
+              <h3 id="component-title">Bausteine</h3>
+              <p>Ziehe Logikgatter und freigeschaltete Addierermodule auf die Arbeitsfläche.</p>
               <div class="component-palette" id="component-palette"></div>
               <div class="connection-help">
                 <strong>Verbinden</strong>
@@ -111,7 +111,7 @@
             </div>
           </div>
           <div class="challenge-actions">
-            <p id="challenge-feedback" aria-live="polite">Baue deine Schaltung in den Strukturbaum und prüfe sie.</p>
+            <p id="challenge-feedback" aria-live="polite">Baue deine Schaltung auf der Arbeitsfläche und prüfe sie.</p>
             <button class="button" id="check-circuit" type="button">Schaltung prüfen</button>
           </div>
         </section>

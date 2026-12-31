@@ -576,6 +576,8 @@ h1 {
 }
 
 .challenge-tab.is-complete { color: var(--green); }
+.challenge-tab:disabled { color: #a4aca5; background: #f5f7f5; cursor: not-allowed; }
+.challenge-tab:disabled:hover { outline: none; }
 .challenge-tab:focus-visible, .palette-item:focus-visible, .circuit-port:focus-visible, .challenge-tab:hover { outline: 2px solid rgba(47, 114, 83, .25); outline-offset: 2px; }
 
 .challenge-panel {
@@ -671,6 +673,7 @@ h1 {
 .palette-item:active { cursor: grabbing; }
 .palette-item.input-item { color: var(--green-dark); }
 .palette-item.gate-item { color: var(--blue-ink); }
+.palette-item.module-item { color: var(--gold-ink); border-color: #e7deca; background: #fffdf8; }
 .palette-grip { color: #a4b0a7; font-size: 17px; line-height: 1; }
 .connection-help { display: grid; gap: 5px; margin-top: 16px; padding: 10px; border-radius: 9px; color: var(--muted); background: #f0f4f0; font-size: 10px; line-height: 1.5; }
 .connection-help strong { color: var(--ink); }
@@ -691,6 +694,7 @@ h1 {
 .node-header:active { cursor: grabbing; }
 .node-input .node-header { color: var(--green-dark); cursor: default; }
 .node-gate .node-header { color: var(--blue-ink); cursor: grab; pointer-events: auto; }
+.node-module .node-header { color: var(--gold-ink); cursor: grab; pointer-events: auto; }
 .node-output .node-header { color: var(--gold-ink); cursor: default; }
 .node-input .node-header, .node-output .node-header { padding-right: 12px; padding-left: 12px; }
 .remove-node { position: absolute; top: 50%; right: 6px; display: grid; width: 22px; height: 22px; place-items: center; padding: 0; border: 0; border-radius: 7px; color: var(--muted); background: transparent; font-size: 17px; cursor: pointer; transform: translateY(-50%); }
@@ -698,10 +702,18 @@ h1 {
 .node-body { position: relative; display: flex; min-height: 60px; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 13px; }
 .node-input .node-body, .node-output .node-body { min-height: 58px; }
 .node-gate .node-body { min-height: 68px; justify-content: center; }
+.node-module .node-body { min-height: 108px; justify-content: center; }
 .source-value, .output-value { display: grid; min-width: 29px; height: 29px; place-items: center; border: 1px solid rgba(47, 114, 83, .12); border-radius: 9px; color: white; background: var(--green); box-shadow: inset 0 1px 2px rgba(255, 255, 255, .22); font-family: "SFMono-Regular", Consolas, monospace; font-size: 14px; font-weight: 800; }
 .output-value { color: var(--gold-ink); background: var(--gold); }
 .gate-inputs { position: absolute; top: 0; right: 0; left: 0; display: flex; justify-content: space-around; }
 .gate-input { position: relative; display: flex; min-width: 38px; min-height: 18px; align-items: flex-start; justify-content: center; }
+.module-inputs, .module-outputs { position: absolute; right: 0; left: 0; display: flex; justify-content: space-around; }
+.module-inputs { top: 0; }
+.module-outputs { bottom: 0; }
+.module-input, .module-output { position: relative; min-width: 30px; min-height: 32px; }
+.module-pin-label { position: absolute; right: 0; left: 0; color: var(--muted); font-size: 8px; line-height: 1; text-align: center; }
+.module-input .module-pin-label { top: 17px; }
+.module-output .module-pin-label { bottom: 1px; }
 .output-input { position: static; display: flex; align-items: center; justify-content: flex-end; gap: 11px; width: 100%; }
 .circuit-port { position: absolute; z-index: 3; width: 17px; height: 17px; padding: 0; border: 2px solid var(--blue-ink); border-radius: 50%; background: white; box-shadow: 0 0 0 3px white, 0 2px 7px rgba(30, 48, 42, .2); cursor: crosshair; touch-action: none; transition: background-color .14s ease, box-shadow .14s ease; }
 .output-port { border-color: var(--green-dark); }
@@ -709,6 +721,8 @@ h1 {
 .circuit-port:hover, .circuit-port.is-selected { border-color: var(--green-dark); background: #b6d5bd; box-shadow: 0 0 0 4px white, 0 0 0 7px rgba(47, 114, 83, .17); }
 .input-port { left: -7px; top: 50%; transform: translateY(-50%); }
 .node-gate .gate-input .input-port { top: 8px; left: 50%; transform: translate(-50%, -50%); }
+.node-module .module-input .input-port { top: 8px; left: 50%; transform: translate(-50%, -50%); }
+.node-module .module-output .output-port { right: auto; bottom: -8px; left: 50%; top: auto; transform: translateX(-50%); }
 .node-output .input-port { top: -8px; left: 50%; transform: translateX(-50%); }
 .output-port { right: -7px; top: 50%; transform: translateY(-50%); }
 .node-input .output-port, .node-gate .output-port { right: auto; bottom: -8px; left: 50%; top: auto; transform: translateX(-50%); }

@@ -1,0 +1,107 @@
+.crypto-workspace h1 { margin-bottom: 12px; }
+.crypto-builder { display: grid; grid-template-columns: minmax(220px, 265px) minmax(0, 1fr); gap: 16px; align-items: start; }
+.crypto-palette, .crypto-workspace { min-width: 0; padding: 17px; border: 1px solid var(--line); border-radius: 14px; background: #fbfcfa; }
+.crypto-palette h2, .crypto-canvas-heading h2, .crypto-test-heading h2 { margin: 0; font-size: 15px; font-weight: 750; letter-spacing: -.025em; }
+.crypto-section-label { margin: 0 0 5px; color: var(--green); font-size: 9px; font-weight: 800; letter-spacing: .11em; text-transform: uppercase; }
+.crypto-palette-intro, .crypto-canvas-instruction, .crypto-test-intro { margin: 8px 0 14px; color: var(--muted); font-size: 11px; line-height: 1.55; }
+.crypto-module-list { display: grid; gap: 8px; }
+.crypto-module-card { display: grid; grid-template-columns: 38px minmax(0, 1fr) 27px; align-items: center; gap: 9px; padding: 9px; border: 1px solid #e5ebe6; border-radius: 10px; background: white; cursor: grab; touch-action: manipulation; }
+.crypto-module-card:active { cursor: grabbing; }
+.crypto-module-symbol { display: grid; width: 36px; height: 36px; place-items: center; border-radius: 9px; color: var(--green-dark); background: var(--mint); font-family: "SFMono-Regular", Consolas, monospace; font-size: 9px; font-weight: 800; }
+.crypto-module-card h3 { margin: 0 0 3px; font-size: 10px; }
+.crypto-module-card p { margin: 0; color: var(--muted); font-size: 9px; line-height: 1.4; }
+.crypto-add-module { display: grid; width: 27px; height: 27px; place-items: center; border: 0; border-radius: 8px; color: var(--green-dark); background: var(--mint); font-size: 19px; line-height: 1; cursor: pointer; }
+.crypto-add-module:hover { background: #d8e9dc; }
+.crypto-connect-help { display: grid; gap: 4px; margin-top: 14px; padding: 10px; border-radius: 9px; color: var(--muted); background: #f1f5f1; font-size: 9px; line-height: 1.5; }
+.crypto-connect-help strong { color: var(--ink); font-size: 10px; }
+.crypto-canvas-heading, .crypto-test-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.crypto-reset { min-height: 34px; padding: 0 10px; font-size: 10px; white-space: nowrap; }
+.crypto-canvas-instruction { margin-bottom: 8px; }
+.crypto-canvas-scroll { overflow-x: auto; border-radius: 11px; }
+.crypto-canvas { position: relative; min-width: 270px; height: 720px; overflow: hidden; border: 1px solid #e4ebe5; border-radius: 11px; background-color: #f8faf8; background-image: radial-gradient(#d9e3db 1px, transparent 1px); background-size: 16px 16px; }
+.crypto-wire-layer { position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.crypto-wire { fill: none; stroke: #88a995; stroke-width: 2.5; pointer-events: stroke; cursor: pointer; }
+.crypto-wire:hover { stroke: #bb6c55; stroke-width: 4; }
+.crypto-wire.is-preview { stroke: #b0c6b5; stroke-dasharray: 5 5; pointer-events: none; }
+.crypto-node-layer { position: absolute; z-index: 2; inset: 0; pointer-events: none; }
+.crypto-terminal, .crypto-module-node { position: absolute; left: 50%; width: min(250px, calc(100% - 20px)); transform: translateX(-50%); border: 1px solid #dce6de; border-radius: 11px; background: white; box-shadow: 0 6px 18px rgba(30, 48, 42, .06); }
+.crypto-input-terminal { top: 13px; padding: 10px; }
+.crypto-output-terminal { top: 625px; min-height: 80px; padding: 10px; }
+.crypto-terminal-heading { display: flex; align-items: center; gap: 8px; }
+.crypto-terminal-heading > div { display: grid; gap: 2px; }
+.crypto-terminal-heading strong { font-size: 10px; }
+.crypto-terminal-heading > div > span { color: var(--muted); font-size: 9px; }
+.crypto-terminal-dot { display: grid; width: 25px; height: 25px; place-items: center; border-radius: 8px; color: var(--green-dark); background: var(--mint); font-size: 10px; font-weight: 800; }
+.crypto-terminal-tag { margin-left: auto; color: #899a8f; font-size: 8px; font-weight: 800; letter-spacing: .08em; }
+.crypto-plaintext { min-height: 34px; margin-top: 8px; padding: 7px 9px; font-family: "SFMono-Regular", Consolas, monospace; font-size: 12px; letter-spacing: .04em; text-transform: uppercase; }
+.crypto-plaintext-help { margin: 5px 0 0; color: var(--muted); font-size: 8px; line-height: 1.35; }
+.crypto-module-node { z-index: 2; height: 112px; border-color: #dce6de; pointer-events: auto; }
+.crypto-module-node.is-invalid { border-color: #e5b6aa; }
+.crypto-node-header { display: flex; height: 34px; align-items: center; justify-content: space-between; gap: 8px; padding: 0 9px; border-bottom: 1px solid #edf1ed; border-radius: 10px 10px 0 0; background: #f3f7f3; cursor: grab; touch-action: none; user-select: none; }
+.crypto-node-header:active { cursor: grabbing; }
+.crypto-node-title { overflow: hidden; font-size: 9px; font-weight: 750; text-overflow: ellipsis; white-space: nowrap; }
+.crypto-node-tools { display: flex; align-items: center; gap: 4px; }
+.crypto-node-number { color: #899a8f; font-family: "SFMono-Regular", Consolas, monospace; font-size: 8px; }
+.crypto-remove-node { display: grid; width: 21px; height: 21px; place-items: center; padding: 0; border: 0; border-radius: 6px; color: var(--muted); background: transparent; font-size: 14px; cursor: pointer; }
+.crypto-remove-node:hover { color: #9e4c3c; background: #faeeeb; }
+.crypto-node-body { padding: 9px 10px; }
+.crypto-node-description { min-height: 13px; margin: 0 0 5px; color: var(--muted); font-size: 8px; }
+.crypto-node-setting { display: flex; align-items: center; gap: 6px; font-size: 9px; }
+.crypto-shift-value { width: 56px; min-height: 29px; padding: 3px 7px; border: 1px solid #dfe6e0; border-radius: 7px; color: var(--ink); background: white; font-size: 10px; }
+.crypto-shift-value[aria-invalid="true"] { border-color: #c96e57; }
+.crypto-node-result { overflow: hidden; margin: 0; color: var(--green-dark); font-family: "SFMono-Regular", Consolas, monospace; font-size: 9px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+.crypto-node-error { margin: 3px 0 0; color: #a44e3d; font-size: 8px; }
+.crypto-port { position: absolute; z-index: 4; left: 50%; width: 14px; height: 14px; padding: 0; transform: translateX(-50%); border: 2px solid white; border-radius: 50%; outline: 1px solid #6d9678; background: #9dc2a5; cursor: crosshair; }
+.crypto-port:hover, .crypto-port.is-selected { outline: 3px solid rgba(47, 114, 83, .22); background: var(--green); }
+.crypto-port.is-selected { box-shadow: 0 0 0 4px rgba(47, 114, 83, .15); }
+.crypto-input-terminal > .crypto-output-port { bottom: -8px; }
+.crypto-output-terminal > .crypto-input-port { top: -8px; }
+.crypto-module-node > .crypto-input-port { top: -8px; }
+.crypto-module-node > .crypto-output-port { bottom: -8px; }
+.crypto-result { display: block; overflow-wrap: anywhere; margin-top: 8px; color: var(--green-dark); font-family: "SFMono-Regular", Consolas, monospace; font-size: 13px; font-weight: 800; letter-spacing: .06em; }
+.crypto-number-result { margin: 3px 0 0; color: var(--muted); font-family: "SFMono-Regular", Consolas, monospace; font-size: 8px; overflow-wrap: anywhere; }
+.crypto-feedback { display: flex; min-height: 33px; align-items: center; gap: 8px; padding: 7px 3px 0; color: var(--muted); font-size: 10px; }
+.crypto-feedback.is-error { color: #a44e3d; }
+.crypto-feedback.is-success { color: var(--green-dark); }
+.crypto-feedback-light { width: 7px; height: 7px; flex: 0 0 auto; border-radius: 50%; background: #bdc9bf; }
+.crypto-feedback.is-error .crypto-feedback-light { background: #c96e57; }
+.crypto-feedback.is-success .crypto-feedback-light { background: #4c9165; }
+.crypto-trace { display: grid; gap: 5px; margin-top: 6px; }
+.crypto-trace-step { display: grid; grid-template-columns: 1fr auto; gap: 8px; padding: 7px 8px; border: 1px solid #edf0ed; border-radius: 7px; background: white; font-size: 8px; }
+.crypto-trace-step span:first-child { color: var(--muted); }
+.crypto-trace-step strong { color: var(--green-dark); font-family: "SFMono-Regular", Consolas, monospace; font-size: 8px; text-align: right; overflow-wrap: anywhere; }
+.crypto-tests { margin-top: 18px; padding: 16px; border: 1px solid var(--line); border-radius: 13px; background: #fbfcfa; }
+.crypto-test-summary { color: var(--muted); font-size: 10px; font-weight: 700; }
+.crypto-test-intro { margin: 8px 0 12px; }
+.crypto-test-table-wrap { overflow-x: auto; }
+.crypto-test-table { width: 100%; border-collapse: collapse; text-align: left; }
+.crypto-test-table th, .crypto-test-table td { padding: 9px 8px; border-top: 1px solid #edf0ed; font-size: 9px; white-space: nowrap; }
+.crypto-test-table th { color: var(--muted); font-size: 8px; font-weight: 750; }
+.crypto-test-table td:nth-child(-n+3) { font-family: "SFMono-Regular", Consolas, monospace; font-weight: 700; }
+.crypto-case-status { display: inline-flex; align-items: center; gap: 5px; color: var(--muted); }
+.crypto-case-status.is-pass { color: var(--green-dark); }
+.crypto-case-status.is-fail { color: #a44e3d; }
+.crypto-case-icon { font-size: 12px; }
+.crypto-tests-all-pass .crypto-test-summary { color: var(--green-dark); }
+.crypto-tests-some-fail .crypto-test-summary { color: #a44e3d; }
+.crypto-drop-target { outline: 3px dashed #9ab9a3; outline-offset: -7px; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; clip-path: inset(50%); }
+
+@media (max-width: 780px) {
+  .crypto-builder { grid-template-columns: 1fr; }
+  .crypto-palette { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 12px; align-items: start; }
+  .crypto-palette > div:first-child { grid-column: 1; }
+  .crypto-module-list { grid-column: 2; grid-row: 1 / span 2; }
+  .crypto-connect-help { grid-column: 1; margin-top: 0; }
+}
+@media (max-width: 520px) {
+  .crypto-workspace { padding: 12px; }
+  .crypto-palette { grid-template-columns: 1fr; }
+  .crypto-module-list { grid-column: 1; grid-row: auto; }
+  .crypto-connect-help { grid-column: 1; }
+  .crypto-canvas-heading { align-items: flex-start; }
+  .crypto-tests { padding: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .crypto-port, .crypto-module-card, .crypto-add-module { transition: none; }
+}

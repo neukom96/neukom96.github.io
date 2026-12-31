@@ -16,28 +16,46 @@ const challenges = [
       { id: "S", label: "Summe S" },
       { id: "C", label: "Übertrag C" }
     ],
+    moduleId: "HALF_ADDER",
     expected: ({ A, B }) => ({ S: A !== B, C: A && B })
   },
   {
     title: "Volladdierer",
     level: "Aufgabe 2 · Aufbau",
-    description: "Addiere A, B und den Übertrag aus der vorherigen Stelle (Cin). Verbinde die Bausteine zu Summe und neuem Übertrag.",
-    hint: "Tipp: Die Summe ist (A XOR B) XOR Cin. Der Übertrag ist (A UND B) ODER ((A XOR B) UND Cin).",
+    description: "Baue einen Volladdierer aus zwei freigeschalteten Halbaddierer-Modulen und einem ODER-Gatter.",
+    hint: "Tipp: Verbinde A und B mit dem ersten Halbaddierer. Dessen Summe und Cin gehen in den zweiten Halbaddierer. Verknüpfe die beiden Überträge mit ODER.",
     inputs: ["A", "B", "Cin"],
     outputs: [
       { id: "S", label: "Summe S" },
       { id: "Cout", label: "Übertrag Cout" }
     ],
+    moduleId: "FULL_ADDER",
     expected: ({ A, B, Cin }) => {
       const total = Number(A) + Number(B) + Number(Cin);
       return { S: total % 2 === 1, Cout: total >= 2 };
     }
   },
   {
+    title: "2-Bit-Ripple-Addierer",
+    level: "Aufgabe 3 · Zusammensetzen",
+    description: "Verbinde die Bausteine aus den vorherigen Aufgaben zu einem 2-Bit-Addierer. Der Übertrag der unteren Stelle wird zum Carry-in der oberen Stelle.",
+    hint: "Tipp: Nutze einen Halbaddierer für A0 und B0. Verbinde dessen Übertrag mit dem Carry-in eines Volladdierer-Moduls für A1 und B1.",
+    inputs: ["A0", "B0", "A1", "B1"],
+    outputs: [
+      { id: "S0", label: "Summe S0" },
+      { id: "S1", label: "Summe S1" },
+      { id: "Cout", label: "Übertrag Cout" }
+    ],
+    expected: ({ A0, B0, A1, B1 }) => {
+      const total = Number(A0) + Number(B0) + 2 * Number(A1) + 2 * Number(B1);
+      return { S0: total % 2 === 1, S1: Math.floor(total / 2) % 2 === 1, Cout: total >= 4 };
+    }
+  },
+  {
     title: "1-Bit-ALU",
-    level: "Aufgabe 3 · Knobelaufgabe",
-    description: "Baue die Schaltungen für UND, ODER, XOR und Addition inklusive Übertrag. Mit dem Operationswähler kannst du die ALU ausprobieren.",
-    hint: "Tipp: Für die Addition brauchst du dieselben Schaltungen wie beim Volladdierer. Die übrigen Ergebnisse benötigen jeweils nur ein Gatter.",
+    level: "Aufgabe 4 · Knobelaufgabe",
+    description: "Baue die Schaltungen für UND, ODER, XOR und Addition inklusive Übertrag. Nutze das Volladdierer-Modul aus der vorherigen Aufgabe.",
+    hint: "Tipp: Das Volladdierer-Modul liefert Summe und Übertrag. Die übrigen Ergebnisse benötigen jeweils nur ein Gatter.",
     inputs: ["A", "B", "Cin"],
     outputs: [
       { id: "AND", label: "UND-Ergebnis" },
@@ -75,6 +93,7 @@ const aluOutputLabel = document.querySelector("#alu-output-label");
 const truthTable = document.querySelector("#truth-table");
 const challengeFeedback = document.querySelector("#challenge-feedback");
 const completed = new Set();
+const moduleCatalog = new Map();
 const circuitStates = challenges.map((challenge) => ({
   nodes: [
     ...challenge.inputs.map((input) => ({
@@ -94,7 +113,9 @@ const circuitStates = challenges.map((challenge) => ({
   ],
   wires: []
 }));
-const inputValues = { A: false, B: false, Cin: false };
+const inputValues = Object.fromEntries(
+  [...new Set(challenges.flatMap((challenge) => challenge.inputs))].map((input) => [input, false])
+);
 let activeChallenge = 0;
 let nextNodeId = 0;
 let dragState = null;
@@ -111,8 +132,9 @@ function renderChallengeNavigation() {
     const button = document.createElement("button");
     button.className = "challenge-tab";
     button.type = "button";
+    button.disabled = index > 0 && !completed.has(index - 1);
     button.setAttribute("aria-current", index === activeChallenge ? "step" : "false");
-    button.textContent = `${index + 1}. ${challenge.title}`;
+    button.textContent = `${index + 1}. ${challenge.title}${button.disabled ? " · gesperrt" : ""}`;
     if (completed.has(index)) button.classList.add("is-complete");
     button.addEventListener("click", () => selectChallenge(index));
     challengeList.append(button);
@@ -122,6 +144,7 @@ function renderChallengeNavigation() {
 }
 
 function selectChallenge(index) {
+  if (index > 0 && !completed.has(index - 1)) return;
   activeChallenge = index;
   const challenge = challenges[index];
   challengeTitle.textContent = challenge.title;
@@ -132,8 +155,8 @@ function selectChallenge(index) {
   challengeStatus.classList.toggle("is-complete", completed.has(index));
   challengeFeedback.textContent = completed.has(index)
     ? "Diese Schaltung ist korrekt. Du kannst sie weiter verändern und erneut testen."
-    : "Ziehe Gatter zwischen die festen Ein- und Ausgänge und verbinde die Anschlüsse.";
-  aluModeWrap.hidden = index !== 2;
+    : "Ziehe Gatter und freigeschaltete Module zwischen die festen Ein- und Ausgänge.";
+  aluModeWrap.hidden = index !== 3;
   pendingOutput = null;
   renderChallengeNavigation();
   renderComponentPalette();
@@ -143,12 +166,19 @@ function selectChallenge(index) {
 }
 
 function paletteDefinitions() {
-  return Object.entries(gates).map(([id, gate]) => ({
+  const gateComponents = Object.entries(gates).map(([id, gate]) => ({
     value: `GATE:${id}`,
     label: gate.label,
     accessibleLabel: `${gate.label}-Gatter`,
     kind: "gate"
   }));
+  const modules = Array.from(moduleCatalog, ([id, module]) => ({
+    value: `MODULE:${id}`,
+    label: module.label,
+    accessibleLabel: module.label,
+    kind: "module"
+  }));
+  return [...gateComponents, ...modules];
 }
 
 function renderComponentPalette() {
@@ -192,7 +222,7 @@ function renderCircuit() {
   circuitOutputs.replaceChildren();
   circuitInputs.style.zIndex = "3";
   circuitOutputs.style.zIndex = "3";
-  state.nodes.filter((node) => node.type === "GATE").forEach((node) => circuitNodes.append(renderNode(node)));
+  state.nodes.filter((node) => node.type === "GATE" || node.type === "MODULE").forEach((node) => circuitNodes.append(renderNode(node)));
   inputNodes.forEach((node) => circuitInputs.append(renderNode(node)));
   outputNodes.forEach((node) => circuitOutputs.append(renderNode(node)));
   renderWires();
@@ -214,9 +244,11 @@ function renderNode(node) {
     ? `Eingang ${node.input}`
     : node.type === "GATE"
       ? `${gates[node.gate].label}-Gatter`
-      : challenges[activeChallenge].outputs.find((output) => output.id === node.outputId).label;
+      : node.type === "MODULE"
+        ? moduleCatalog.get(node.moduleId).label
+        : challenges[activeChallenge].outputs.find((output) => output.id === node.outputId).label;
   header.append(title);
-  if (node.type === "GATE") {
+  if (node.type === "GATE" || node.type === "MODULE") {
     const remove = document.createElement("button");
     remove.className = "remove-node";
     remove.type = "button";
@@ -244,6 +276,33 @@ function renderNode(node) {
       inputs.append(input);
     }
     body.append(inputs, createPort(node.id, "output"));
+  } else if (node.type === "MODULE") {
+    const module = moduleCatalog.get(node.moduleId);
+    const inputs = document.createElement("div");
+    inputs.className = "module-inputs";
+    module.inputs.forEach((input, index) => {
+      const portGroup = document.createElement("div");
+      portGroup.className = "module-input";
+      portGroup.append(createPort(node.id, "input", index));
+      const label = document.createElement("span");
+      label.className = "module-pin-label";
+      label.textContent = input;
+      portGroup.append(label);
+      inputs.append(portGroup);
+    });
+    const outputs = document.createElement("div");
+    outputs.className = "module-outputs";
+    module.outputs.forEach((output, index) => {
+      const portGroup = document.createElement("div");
+      portGroup.className = "module-output";
+      portGroup.append(createPort(node.id, "output", undefined, index));
+      const label = document.createElement("span");
+      label.className = "module-pin-label";
+      label.textContent = output.id;
+      portGroup.append(label);
+      outputs.append(portGroup);
+    });
+    body.append(inputs, outputs);
   } else {
     const input = document.createElement("div");
     input.className = "output-input";
@@ -259,17 +318,26 @@ function renderNode(node) {
   return element;
 }
 
-function createPort(nodeId, direction, inputIndex) {
+function createPort(nodeId, direction, inputIndex, outputIndex = 0) {
   const port = document.createElement("button");
   port.className = `circuit-port ${direction}-port`;
   port.type = "button";
   port.dataset.nodeId = nodeId;
   if (direction === "output") {
     port.dataset.outputPort = "out";
-    port.setAttribute("aria-label", `Ausgang von ${nodeId} verbinden`);
+    port.dataset.outputIndex = String(outputIndex);
+    const moduleNode = currentState().nodes.find((node) => node.id === nodeId && node.type === "MODULE");
+    const outputLabel = moduleNode
+      ? moduleCatalog.get(moduleNode.moduleId).outputs[outputIndex].label
+      : `Ausgang von ${nodeId}`;
+    port.setAttribute("aria-label", `${outputLabel} verbinden`);
   } else {
     port.dataset.inputPort = String(inputIndex);
-    port.setAttribute("aria-label", `Eingang ${inputIndex + 1} von ${nodeId} verbinden`);
+    const moduleNode = currentState().nodes.find((node) => node.id === nodeId && node.type === "MODULE");
+    const inputLabel = moduleNode
+      ? moduleCatalog.get(moduleNode.moduleId).inputs[inputIndex]
+      : `Eingang ${inputIndex + 1} von ${nodeId}`;
+    port.setAttribute("aria-label", `${inputLabel} verbinden`);
     const connected = currentState().wires.some((wire) => (
       wire.to.nodeId === nodeId && wire.to.inputIndex === inputIndex
     ));
@@ -277,17 +345,20 @@ function createPort(nodeId, direction, inputIndex) {
   }
   port.addEventListener("click", () => {
     if (direction === "output") {
-      if (suppressOutputClick === nodeId) {
+      const outputIndex = Number(port.dataset.outputIndex || 0);
+      if (suppressOutputClick?.nodeId === nodeId && suppressOutputClick.outputIndex === outputIndex) {
         suppressOutputClick = null;
         return;
       }
-      pendingOutput = pendingOutput === nodeId ? null : nodeId;
+      pendingOutput = pendingOutput?.nodeId === nodeId && pendingOutput.outputIndex === outputIndex
+        ? null
+        : { nodeId, outputIndex };
       updatePortSelection();
       challengeFeedback.textContent = pendingOutput
         ? "Ausgang gewählt. Klicke jetzt auf einen freien Eingang, um zu verbinden."
         : "Auswahl aufgehoben.";
     } else if (pendingOutput) {
-      connectNodes(pendingOutput, nodeId, inputIndex);
+      connectNodes(pendingOutput.nodeId, nodeId, inputIndex, pendingOutput.outputIndex);
       pendingOutput = null;
       updatePortSelection();
     }
@@ -297,7 +368,11 @@ function createPort(nodeId, direction, inputIndex) {
 
 function updatePortSelection() {
   circuitCanvas.querySelectorAll("[data-output-port]").forEach((port) => {
-    port.classList.toggle("is-selected", port.dataset.nodeId === pendingOutput);
+    port.classList.toggle(
+      "is-selected",
+      port.dataset.nodeId === pendingOutput?.nodeId
+        && Number(port.dataset.outputIndex || 0) === pendingOutput?.outputIndex
+    );
   });
 }
 
@@ -328,20 +403,60 @@ function renderInputs() {
   });
 }
 
-function evaluateNode(nodeId, values, visiting = new Set()) {
-  const node = currentState().nodes.find((candidate) => candidate.id === nodeId);
-  if (!node || visiting.has(nodeId)) return undefined;
-  if (node.type === "INPUT") return values[node.input];
-  if (node.type !== "GATE") return undefined;
+function evaluateNode(nodeId, values, outputIndex = 0, visiting = new Set(), graph = currentState()) {
+  const node = graph.nodes.find((candidate) => candidate.id === nodeId);
+  const visitKey = `${nodeId}:${outputIndex}`;
+  if (!node || visiting.has(visitKey)) return undefined;
+  if (node.type === "INPUT") return outputIndex === 0 ? values[node.input] : undefined;
 
-  visiting.add(nodeId);
+  visiting.add(visitKey);
+  if (node.type === "OUTPUT") {
+    const wire = graph.wires.find((connection) => (
+      connection.to.nodeId === nodeId && connection.to.inputIndex === 0
+    ));
+    const value = wire
+      ? evaluateNode(wire.from.nodeId, values, wire.from.outputIndex || 0, visiting, graph)
+      : undefined;
+    visiting.delete(visitKey);
+    return value;
+  }
+
+  if (node.type === "MODULE") {
+    const module = moduleCatalog.get(node.moduleId);
+    const moduleInputs = module.inputs.map((_, inputIndex) => {
+      const wire = graph.wires.find((connection) => (
+        connection.to.nodeId === nodeId && connection.to.inputIndex === inputIndex
+      ));
+      return wire
+        ? evaluateNode(wire.from.nodeId, values, wire.from.outputIndex || 0, visiting, graph)
+        : undefined;
+    });
+    if (moduleInputs.some((value) => value === undefined) || !module.outputs[outputIndex]) {
+      visiting.delete(visitKey);
+      return undefined;
+    }
+    const moduleValues = Object.fromEntries(module.inputs.map((input, index) => [input, moduleInputs[index]]));
+    const outputNode = module.graph.nodes.find((candidate) => (
+      candidate.type === "OUTPUT" && candidate.outputId === module.outputs[outputIndex].id
+    ));
+    const value = outputNode
+      ? evaluateNode(outputNode.id, moduleValues, 0, new Set(), module.graph)
+      : undefined;
+    visiting.delete(visitKey);
+    return value;
+  }
+
+  if (node.type !== "GATE" || outputIndex !== 0) {
+    visiting.delete(visitKey);
+    return undefined;
+  }
   const gateInputs = Array.from({ length: gates[node.gate].arity }, (_, inputIndex) => {
-    const wire = currentState().wires.find((connection) => (
+    const wire = graph.wires.find((connection) => (
       connection.to.nodeId === nodeId && connection.to.inputIndex === inputIndex
     ));
-    return wire ? evaluateNode(wire.from.nodeId, values, visiting) : undefined;
+    return wire ? evaluateNode(wire.from.nodeId, values, wire.from.outputIndex || 0, visiting, graph) : undefined;
   });
-  visiting.delete(nodeId);
+  visiting.delete(visitKey);
   if (gateInputs.some((value) => value === undefined)) return undefined;
   if (node.gate === "AND") return gateInputs.every(Boolean);
   if (node.gate === "OR") return gateInputs.some(Boolean);
@@ -355,7 +470,7 @@ function evaluateCircuit(values) {
     const wire = currentState().wires.find((connection) => (
       connection.to.nodeId === outputNode?.id && connection.to.inputIndex === 0
     ));
-    return [output.id, wire ? evaluateNode(wire.from.nodeId, values) : undefined];
+    return [output.id, wire ? evaluateNode(wire.from.nodeId, values, wire.from.outputIndex || 0) : undefined];
   }));
 }
 
@@ -413,7 +528,7 @@ function updateCircuit() {
   let label = challenge.outputs[0].label;
   let detail = "Verbinde die Bausteine vollständig, um die Ausgänge zu berechnen.";
 
-  if (activeChallenge === 2) {
+  if (activeChallenge === 3) {
     const operation = aluMode.value;
     outputId = operation === "ADD" ? "S" : operation;
     label = operation === "ADD" ? "Summe S" : `${operation} Ergebnis`;
@@ -438,6 +553,7 @@ function updateCircuit() {
 
 function createNode(componentType, x, y) {
   const [type, value] = componentType.split(":");
+  if (type === "MODULE" && !moduleCatalog.has(value)) return;
   const node = {
     id: `node-${nextNodeId++}`,
     type,
@@ -445,6 +561,7 @@ function createNode(componentType, x, y) {
     y: Math.max(110, Math.min(y, circuitCanvas.clientHeight - 240))
   };
   if (type === "GATE") node.gate = value;
+  if (type === "MODULE") node.moduleId = value;
   currentState().nodes.push(node);
   renderCircuit();
   updateCircuit();
@@ -453,7 +570,7 @@ function createNode(componentType, x, y) {
 function removeNode(nodeId) {
   const state = currentState();
   const node = state.nodes.find((candidate) => candidate.id === nodeId);
-  if (!node || node.type !== "GATE") return;
+  if (!node || (node.type !== "GATE" && node.type !== "MODULE")) return;
   state.nodes = state.nodes.filter((candidate) => candidate.id !== nodeId);
   state.wires = state.wires.filter((wire) => wire.from.nodeId !== nodeId && wire.to.nodeId !== nodeId);
   renderCircuit();
@@ -473,12 +590,17 @@ function wouldCreateCycle(sourceId, targetId) {
   return hasPath(targetId);
 }
 
-function connectNodes(sourceId, targetId, inputIndex) {
+function connectNodes(sourceId, targetId, inputIndex, outputIndex = 0) {
   const source = currentState().nodes.find((node) => node.id === sourceId);
   const target = currentState().nodes.find((node) => node.id === targetId);
   if (!source || !target || source.type === "OUTPUT" || target.type === "INPUT" || sourceId === targetId) return;
-  const arity = target.type === "OUTPUT" ? 1 : gates[target.gate].arity;
-  if (inputIndex >= arity) return;
+  const arity = target.type === "OUTPUT"
+    ? 1
+    : target.type === "MODULE"
+      ? moduleCatalog.get(target.moduleId).inputs.length
+      : gates[target.gate].arity;
+  const sourceOutputCount = source.type === "MODULE" ? moduleCatalog.get(source.moduleId).outputs.length : 1;
+  if (inputIndex < 0 || inputIndex >= arity || outputIndex < 0 || outputIndex >= sourceOutputCount) return;
   if (wouldCreateCycle(sourceId, targetId)) {
     challengeFeedback.textContent = "Diese Verbindung würde einen Kreis erzeugen. Schaltungen müssen ohne Rückkopplung aufgebaut sein.";
     return;
@@ -489,10 +611,11 @@ function connectNodes(sourceId, targetId, inputIndex) {
   ));
   if (wire) {
     wire.from.nodeId = sourceId;
+    wire.from.outputIndex = outputIndex;
   } else {
     currentState().wires.push({
       id: `wire-${sourceId}-${targetId}-${inputIndex}`,
-      from: { nodeId: sourceId },
+      from: { nodeId: sourceId, outputIndex },
       to: { nodeId: targetId, inputIndex }
     });
   }
@@ -501,10 +624,10 @@ function connectNodes(sourceId, targetId, inputIndex) {
   updateCircuit();
 }
 
-function portPosition(nodeId, direction, inputIndex = 0) {
+function portPosition(nodeId, direction, inputIndex = 0, outputIndex = 0) {
   const node = circuitCanvas.querySelector(`[data-node-id="${nodeId}"]`);
   const port = direction === "output"
-    ? node?.querySelector("[data-output-port]")
+    ? node?.querySelector(`[data-output-port][data-output-index="${outputIndex}"]`)
     : node?.querySelector(`[data-input-port="${inputIndex}"]`);
   if (!port) return null;
   const portRect = port.getBoundingClientRect();
@@ -529,7 +652,7 @@ function renderWires() {
   wireLayer.setAttribute("viewBox", `0 0 ${circuitCanvas.clientWidth} ${circuitCanvas.clientHeight}`);
   wireLayer.replaceChildren();
   currentState().wires.forEach((wire) => {
-    const start = portPosition(wire.from.nodeId, "output");
+    const start = portPosition(wire.from.nodeId, "output", 0, wire.from.outputIndex || 0);
     const end = portPosition(wire.to.nodeId, "input", wire.to.inputIndex);
     if (!start || !end) return;
     const path = createWirePath(start, end, "circuit-wire");
@@ -557,7 +680,7 @@ function removeWire(wireId) {
 function showWirePreview(clientX, clientY) {
   wireLayer.querySelector(".wire-preview")?.remove();
   if (dragState?.kind !== "wire") return;
-  const start = portPosition(dragState.sourceId, "output");
+  const start = portPosition(dragState.sourceId, "output", 0, dragState.outputIndex);
   if (!start) return;
   const rect = circuitCanvas.getBoundingClientRect();
   const preview = createWirePath(start, { x: clientX - rect.left, y: clientY - rect.top }, "wire-preview");
@@ -595,7 +718,7 @@ componentPalette.addEventListener("keydown", (event) => {
   const item = event.target.closest("[data-component-type]");
   if (!item || (event.key !== "Enter" && event.key !== " ")) return;
   event.preventDefault();
-  const offset = currentState().nodes.filter((node) => node.type === "GATE").length;
+  const offset = currentState().nodes.filter((node) => node.type === "GATE" || node.type === "MODULE").length;
   createNode(item.dataset.componentType, 35 + (offset % 4) * 195, 145 + Math.floor(offset / 4) * 135);
 });
 
@@ -603,7 +726,12 @@ circuitCanvas.addEventListener("pointerdown", (event) => {
   const outputPort = event.target.closest("[data-output-port]");
   if (outputPort && event.button === 0) {
     event.preventDefault();
-    dragState = { kind: "wire", sourceId: outputPort.dataset.nodeId };
+    suppressOutputClick = null;
+    dragState = {
+      kind: "wire",
+      sourceId: outputPort.dataset.nodeId,
+      outputIndex: Number(outputPort.dataset.outputIndex || 0)
+    };
     pendingOutput = null;
     showWirePreview(event.clientX, event.clientY);
   }
@@ -614,7 +742,7 @@ circuitNodes.addEventListener("pointerdown", (event) => {
   if (!header || event.target.closest("button") || event.button !== 0) return;
   const nodeElement = header.closest("[data-node-id]");
   const node = currentState().nodes.find((candidate) => candidate.id === nodeElement.dataset.nodeId);
-  if (!node || node.type !== "GATE") return;
+  if (!node || (node.type !== "GATE" && node.type !== "MODULE")) return;
   event.preventDefault();
   dragState = {
     kind: "move",
@@ -640,7 +768,7 @@ document.addEventListener("pointermove", (event) => {
   } else if (dragState.kind === "move") {
     const node = currentState().nodes.find((candidate) => candidate.id === dragState.nodeId);
     const element = circuitNodes.querySelector(`[data-node-id="${dragState.nodeId}"]`);
-    if (!node || !element || node.type !== "GATE") return;
+    if (!node || !element || (node.type !== "GATE" && node.type !== "MODULE")) return;
     node.x = Math.max(12, Math.min(dragState.nodeX + event.clientX - dragState.startX, circuitCanvas.clientWidth - 195));
     node.y = Math.max(110, Math.min(dragState.nodeY + event.clientY - dragState.startY, circuitCanvas.clientHeight - 240));
     element.style.left = `${node.x}px`;
@@ -660,12 +788,12 @@ document.addEventListener("pointerup", (event) => {
   } else if (dragState.kind === "wire") {
     const inputPort = event.target.closest("[data-input-port]");
     if (inputPort) {
-      connectNodes(dragState.sourceId, inputPort.dataset.nodeId, Number(inputPort.dataset.inputPort));
-      suppressOutputClick = dragState.sourceId;
+      connectNodes(dragState.sourceId, inputPort.dataset.nodeId, Number(inputPort.dataset.inputPort), dragState.outputIndex);
+      suppressOutputClick = { nodeId: dragState.sourceId, outputIndex: dragState.outputIndex };
     } else {
-      pendingOutput = dragState.sourceId;
+      pendingOutput = { nodeId: dragState.sourceId, outputIndex: dragState.outputIndex };
       challengeFeedback.textContent = "Ausgang gewählt. Ziehe die Verbindung zu einem freien Eingang oder klicke den Eingang an.";
-      suppressOutputClick = dragState.sourceId;
+      suppressOutputClick = { nodeId: dragState.sourceId, outputIndex: dragState.outputIndex };
     }
     wireLayer.querySelector(".wire-preview")?.remove();
   }
@@ -680,13 +808,34 @@ document.addEventListener("pointercancel", () => {
 
 document.querySelector("#clear-circuit").addEventListener("click", () => {
   const state = currentState();
-  state.nodes = state.nodes.filter((node) => node.type !== "GATE");
+  state.nodes = state.nodes.filter((node) => node.type !== "GATE" && node.type !== "MODULE");
   state.wires = [];
   pendingOutput = null;
   renderCircuit();
   updateCircuit();
   challengeFeedback.textContent = "Arbeitsfläche geleert. Ziehe neue Bausteine auf das Feld.";
 });
+
+function registerCompletedModule(challenge) {
+  if (!challenge.moduleId) return null;
+  const state = currentState();
+  const module = {
+    id: challenge.moduleId,
+    label: `${challenge.title}-Modul`,
+    inputs: [...challenge.inputs],
+    outputs: challenge.outputs.map((output) => ({ ...output })),
+    graph: {
+      nodes: state.nodes.map((node) => ({ ...node })),
+      wires: state.wires.map((wire) => ({
+        ...wire,
+        from: { ...wire.from },
+        to: { ...wire.to }
+      }))
+    }
+  };
+  moduleCatalog.set(module.id, module);
+  return module;
+}
 
 document.querySelector("#check-circuit").addEventListener("click", () => {
   const challenge = challenges[activeChallenge];
@@ -698,10 +847,14 @@ document.querySelector("#check-circuit").addEventListener("click", () => {
 
   if (isCorrect) {
     completed.add(activeChallenge);
-    challengeFeedback.textContent = "Geschafft! Deine Verbindungen liefern für alle Eingangskombinationen das richtige Ergebnis.";
+    const module = registerCompletedModule(challenge);
+    challengeFeedback.textContent = module
+      ? `Geschafft! Das ${module.label} ist jetzt freigeschaltet und in weiteren Aufgaben verwendbar.`
+      : "Geschafft! Deine Verbindungen liefern für alle Eingangskombinationen das richtige Ergebnis.";
     challengeStatus.textContent = "Gelöst";
     challengeStatus.classList.add("is-complete");
     renderChallengeNavigation();
+    renderComponentPalette();
   } else {
     challengeFeedback.textContent = "Noch nicht ganz: Prüfe, ob alle Gatter-Eingänge verbunden sind und vergleiche die Ist-Werte mit den Soll-Werten.";
   }

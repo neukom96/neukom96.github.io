@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f7f4">
+    <meta name="description" content="Baue eine Caesar-Chiffre aus verbundenen Modulen und verfolge die Verschlüsselung live.">
+    <title>Chiffren-Werkstatt | Grundlagenfach Informatik</title>
+    <link rel="stylesheet" href="../style.css">
+    <link rel="stylesheet" href="./crypto-workbench.css">
+    <script src="./crypto-workbench.js" defer></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="../index.html">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M5 5.5h5v5H5zm9 0h5v5h-5zm-9 9h5v5H5zm9 0h5v5h-5z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        Informatik entdecken
+      </a>
+      <span class="header-note">Interaktive Lern-Apps</span>
+    </header>
+
+    <main class="container">
+      <section class="workspace crypto-workspace" aria-labelledby="crypto-title">
+        <a class="back-button" href="../index.html">
+          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M16 10H5m5 5-5-5 5-5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Alle Lern-Apps
+        </a>
+        <p class="eyebrow">Kryptografie · Antike Chiffren</p>
+        <h1 id="crypto-title">Chiffren-Werkstatt</h1>
+        <p class="workspace-intro">Baue eine Caesar-Chiffre aus einzelnen Rechenschritten: Buchstaben werden zu Zahlen, eine Konstante wird addiert und die Zahlen werden wieder zu Buchstaben. Verbinde die Module in der richtigen Reihenfolge.</p>
+
+        <section class="crypto-builder" aria-label="Chiffre zusammenstellen">
+          <aside class="crypto-palette" aria-labelledby="module-palette-title">
+            <div>
+              <p class="crypto-section-label">Bausteine</p>
+              <h2 id="module-palette-title">Module</h2>
+              <p class="crypto-palette-intro">Ziehe einen Baustein auf die Arbeitsfläche oder füge ihn mit der Schaltfläche hinzu.</p>
+            </div>
+            <div class="crypto-module-list">
+              <article class="crypto-module-card" draggable="true" data-module-type="encode">
+                <span class="crypto-module-symbol" aria-hidden="true">A→0</span>
+                <div>
+                  <h3>Buchstabe → Zahl</h3>
+                  <p>A = 0, B = 1, …, Z = 25</p>
+                </div>
+                <button class="crypto-add-module" type="button" data-add-type="encode" aria-label="Modul Buchstabe zu Zahl hinzufügen">+</button>
+              </article>
+              <article class="crypto-module-card" draggable="true" data-module-type="shift">
+                <span class="crypto-module-symbol" aria-hidden="true">+n</span>
+                <div>
+                  <h3>Konstante addieren</h3>
+                  <p>Verschiebe modulo 26 im Alphabet.</p>
+                </div>
+                <button class="crypto-add-module" type="button" data-add-type="shift" aria-label="Modul Konstante addieren hinzufügen">+</button>
+              </article>
+              <article class="crypto-module-card" draggable="true" data-module-type="decode">
+                <span class="crypto-module-symbol" aria-hidden="true">0→A</span>
+                <div>
+                  <h3>Zahl → Buchstabe</h3>
+                  <p>Wandle Zahlen von 0 bis 25 zurück.</p>
+                </div>
+                <button class="crypto-add-module" type="button" data-add-type="decode" aria-label="Modul Zahl zu Buchstabe hinzufügen">+</button>
+              </article>
+            </div>
+            <div class="crypto-connect-help">
+              <strong>Verbinden</strong>
+              <span>Klicke auf einen Ausgangspunkt und danach auf den Eingang des nächsten Moduls. Klicke auf eine Linie, um sie zu entfernen.</span>
+            </div>
+          </aside>
+
+          <section class="crypto-workspace" aria-labelledby="canvas-title">
+            <div class="crypto-canvas-heading">
+              <div>
+                <p class="crypto-section-label">Dein Algorithmus</p>
+                <h2 id="canvas-title">Arbeitsfläche</h2>
+              </div>
+              <button class="button secondary crypto-reset" id="reset-crypto" type="button">Beispiel laden</button>
+            </div>
+            <p class="crypto-canvas-instruction" id="canvas-instruction">Ziehe Module hierher. Eingabe und Ausgabe sind fest verankert.</p>
+            <div class="crypto-canvas-scroll">
+              <div class="crypto-canvas" id="crypto-canvas" aria-label="Arbeitsfläche mit Ein- und Ausgabebausteinen">
+                <svg class="crypto-wire-layer" id="crypto-wires" aria-label="Modulverbindungen"></svg>
+                <section class="crypto-terminal crypto-input-terminal" id="crypto-input" aria-label="Klartexteingabe">
+                  <div class="crypto-terminal-heading">
+                    <span class="crypto-terminal-dot" aria-hidden="true">1</span>
+                    <div><strong>Eingabe</strong><span>Klartext</span></div>
+                    <span class="crypto-terminal-tag">TEXT</span>
+                  </div>
+                  <label class="visually-hidden" for="plaintext">Klartext eingeben</label>
+                  <input class="text-field crypto-plaintext" id="plaintext" type="text" value="HALLO WELT" maxlength="40" autocomplete="off" spellcheck="false">
+                  <p class="crypto-plaintext-help">A–Z werden verschlüsselt; Leerzeichen und Satzzeichen bleiben erhalten.</p>
+                  <button class="crypto-port crypto-output-port" type="button" data-node-id="input" data-port="output" aria-label="Ausgang der Eingabe auswählen"></button>
+                </section>
+                <div class="crypto-node-layer" id="crypto-nodes" aria-label="Chiffriermodule"></div>
+                <section class="crypto-terminal crypto-output-terminal" id="crypto-output" aria-label="Chiffretextausgabe">
+                  <button class="crypto-port crypto-input-port" type="button" data-node-id="output" data-port="input" aria-label="Eingang der Ausgabe auswählen"></button>
+                  <div class="crypto-terminal-heading">
+                    <span class="crypto-terminal-dot" aria-hidden="true">2</span>
+                    <div><strong>Ausgabe</strong><span>Chiffretext</span></div>
+                    <span class="crypto-terminal-tag">ERGEBNIS</span>
+                  </div>
+                  <output class="crypto-result" id="crypto-result" aria-live="polite">Verbinde die Module.</output>
+                  <p class="crypto-number-result" id="crypto-number-result"></p>
+                </section>
+              </div>
+            </div>
+            <div class="crypto-feedback" id="crypto-feedback" aria-live="polite">
+              <span class="crypto-feedback-light" aria-hidden="true"></span>
+              <span>Die Beispiel-Chiffre ist bereit.</span>
+            </div>
+            <div class="crypto-trace" id="crypto-trace" aria-label="Rechenweg"></div>
+          </section>
+        </section>
+
+        <section class="crypto-tests" aria-labelledby="test-title">
+          <div class="crypto-test-heading">
+            <div>
+              <p class="crypto-section-label">Echtzeit-Prüfung</p>
+              <h2 id="test-title">Testfälle</h2>
+            </div>
+            <span id="test-summary" class="crypto-test-summary" aria-live="polite"></span>
+          </div>
+          <p class="crypto-test-intro">Die Testfälle erwarten eine Caesar-Verschiebung um +3. Ändere den Schlüssel oder die Verbindungen und beobachte, welche Fälle noch stimmen.</p>
+          <div class="crypto-test-table-wrap">
+            <table class="crypto-test-table">
+              <thead><tr><th scope="col">Klartext</th><th scope="col">Erwartet</th><th scope="col">Dein Ergebnis</th><th scope="col">Prüfung</th></tr></thead>
+              <tbody id="crypto-test-cases"></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+
+      <footer class="site-footer">Grundlagenfach Informatik · Kleine Apps, grosse Ideen</footer>
+    </main>
+  </body>
+</html>
