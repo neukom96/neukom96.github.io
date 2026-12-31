@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f7f4">
+    <title>Modul-Werkstatt | Grundlagenfach Informatik</title>
+    <link rel="stylesheet" href="../style.css">
+    <link rel="stylesheet" href="./module-lab.css">
+    <script src="./module-lab.js" defer></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="../index.html">Informatik entdecken</a>
+      <span class="header-note">Interaktive Lern-Apps</span>
+    </header>
+    <main class="container module-container">
+      <section class="workspace" aria-labelledby="lab-title">
+        <a class="back-button" href="../index.html">← Alle Lern-Apps</a>
+        <p class="eyebrow" id="lab-topic"></p>
+        <h1 id="lab-title">Modul-Werkstatt</h1>
+        <p class="workspace-intro" id="lab-intro"></p>
+        <section class="module-task" aria-labelledby="task-title">
+          <label for="task-select">Aufgabe auswählen</label>
+          <select id="task-select" class="select-field"></select>
+          <h2 id="task-title"></h2>
+          <p id="task-description"></p>
+          <p class="module-hint" id="task-hint"></p>
+        </section>
+        <div class="module-layout">
+          <aside class="module-palette" aria-labelledby="palette-title">
+            <h2 id="palette-title">Bausteine</h2>
+            <p>Ziehe einen Baustein in ein freies Feld oder wähle ihn per Klick oder Tastatur.</p>
+            <div id="module-palette"></div>
+          </aside>
+          <section class="module-workspace" aria-labelledby="canvas-title">
+            <div class="module-workspace-heading">
+              <div><h2 id="canvas-title">Arbeitsfläche</h2><p>Eingabe → Verarbeitung → Ausgabe</p></div>
+              <button type="button" class="button secondary" id="clear-modules">Leeren</button>
+            </div>
+            <div class="module-canvas" aria-label="Verbundene Verarbeitungsschritte">
+              <div class="module-endpoint"><strong>Eingabe</strong><span id="sample-input"></span></div>
+              <div class="module-connector" aria-hidden="true">↓</div>
+              <div id="module-slots"></div>
+              <div class="module-endpoint module-result"><strong>Ausgabe</strong><span id="sample-output">–</span></div>
+            </div>
+            <p id="module-feedback" class="module-feedback" role="status" aria-live="polite"></p>
+          </section>
+        </div>
+        <section class="module-tests" aria-labelledby="tests-title">
+          <h2 id="tests-title">Live-Test</h2>
+          <p>Alle Beispiele werden bei jeder Änderung geprüft. Die Beispieldaten sind fiktiv.</p>
+          <div class="module-test-scroll"><table><thead><tr><th>Eingabe</th><th>Erwartet</th><th>Ergebnis</th><th>Status</th></tr></thead><tbody id="test-results"></tbody></table></div>
+        </section>
+      </section>
+      <footer class="site-footer">Grundlagenfach Informatik · Kleine Apps, grosse Ideen</footer>
+    </main>
+  </body>
+</html>
