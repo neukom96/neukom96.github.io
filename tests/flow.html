@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <title>Aufgaben-Test</title>
+  <style>body { font-family: sans-serif; } li { color: #a5281b; }</style>
+</head>
+<body>
+  <p id="result">Tests laufen …</p>
+  <ul id="failures"></ul>
+  <script src="../apps/flow-lib.js"></script>
+  <script src="../apps/flow-core.js"></script>
+  <script src="../apps/flow-tasks.js"></script>
+  <script>
+    // Jede Musterlösung muss alle Tests bestehen, und ein leerer Graph darf nie bestehen.
+    const failures = [];
+    let count = 0;
+    Object.values(FlowApps).forEach((app) => {
+      app.tasks.forEach((task, index) => {
+        count += 1;
+        const where = `${app.name} ${index + 1} «${task.title}»`;
+        try {
+          const solution = FlowCore.buildSolution(task);
+          FlowCore.runTests(task, solution).forEach((result, number) => {
+            if (!result.pass) failures.push(`${where}: Test ${number + 1} erwartet ${FlowCore.literal(result.want)}, erhalten ${result.got.map((item) => item.error || FlowCore.literal(item.value))}`);
+          });
+          FlowCore.solutionBlocks(task).forEach((_, name) => {
+            if (!app.blocks.includes(name) && !task.extra.includes(name)) failures.push(`${where}: Baustein ${name} fehlt in der Palette`);
+          });
+          solution.wires.forEach((wire) => {
+            const pins = (id) => FlowCore.pins(task, solution.nodes.find((node) => node.id === id));
+            if (!FlowCore.compatible(pins(wire.from).outputs[wire.out].type, pins(wire.to).inputs[wire.in].type)) failures.push(`${where}: Typen passen nicht (${wire.from} → ${wire.to})`);
+          });
+          if (FlowCore.runTests(task, FlowCore.emptyGraph(task)).some((result) => result.pass)) failures.push(`${where}: leerer Graph besteht`);
+          if (FlowCore.toPython(task, solution).includes("___")) failures.push(`${where}: Python-Code unvollständig`);
+        } catch (error) {
+          failures.push(`${where}: ${error.message}`);
+        }
+      });
+      Object.entries(app.unlock || {}).forEach(([name, index]) => {
+        if (!app.tasks[index] || !app.blocks.includes(name)) failures.push(`${app.name}: Modul ${name} falsch konfiguriert`);
+      });
+    });
+    document.querySelector("#result").textContent = failures.length ? `${failures.length} Fehler in ${count} Aufgaben` : `Alle ${count} Aufgaben bestanden.`;
+    document.querySelector("#failures").replaceChildren(...failures.map((text) => Object.assign(document.createElement("li"), { textContent: text })));
+  </script>
+</body>
+</html>

@@ -57,7 +57,10 @@ const binaryTasks = [
   { title: "Bis 255", description: "Wandle die Binärzahlen in Dezimalzahlen um.", values: [64, 170, 255], mode: "toDecimal" },
   { title: "Gemischte Stellen", description: "Wandle die Dezimalzahlen in 8-Bit-Binärzahlen um.", values: [85, 173, 254], mode: "toBinary" },
   { title: "Knobelaufgabe: eins addieren", description: "Addiere 1 und gib das Ergebnis mit 8 Bits an.", values: [7, 63, 254], mode: "increment" },
-  { title: "Knobelaufgabe: Bits umkehren", description: "Kehre jedes Bit der 8-Bit-Zahl um und gib die neue 8-Bit-Zahl an.", values: [0, 170, 240], mode: "invert" }
+  { title: "Knobelaufgabe: Bits umkehren", description: "Kehre jedes Bit der 8-Bit-Zahl um und gib die neue 8-Bit-Zahl an.", values: [0, 170, 240], mode: "invert" },
+  { title: "Binär → Hexadezimal", description: "Wandle jede 8-Bit-Zahl in zwei Hexadezimalziffern um (je 4 Bits = 1 Ziffer).", values: [10, 63, 200], mode: "toHex" },
+  { title: "Profi: Binär addieren", description: "Addiere schriftlich im Binärsystem und gib die Summe mit 8 Bits an.", values: [[5, 3], [45, 86], [127, 128]], mode: "add" },
+  { title: "Profi: Zweierkomplement", description: "Stelle die negative Zahl mit 8 Bits im Zweierkomplement dar: alle Bits umkehren, dann 1 addieren.", values: [1, 5, 100], mode: "negate" }
 ];
 const binaryAnswers = binaryTasks.map((task) => task.values.map(() => ""));
 let binaryTaskIndex = 0;
@@ -79,8 +82,22 @@ function renderBinaryTabs() {
 
 function binaryExpected(task, value) {
   if (task.mode === "toDecimal") return String(value);
-  const result = task.mode === "increment" ? value + 1 : task.mode === "invert" ? value ^ 255 : value;
+  if (task.mode === "toHex") return value.toString(16).toUpperCase().padStart(2, "0");
+  const result = {
+    increment: () => value + 1,
+    invert: () => value ^ 255,
+    add: () => value[0] + value[1],
+    negate: () => 256 - value
+  }[task.mode]?.() ?? value;
   return result.toString(2).padStart(8, "0");
+}
+
+function binaryPrompt(task, value) {
+  const bits = (number) => number.toString(2).padStart(8, "0");
+  if (task.mode === "add") return `${bits(value[0])} + ${bits(value[1])}`;
+  if (task.mode === "negate") return `−${value}`;
+  if (task.mode === "increment") return `${value} + 1`;
+  return ["toDecimal", "invert", "toHex"].includes(task.mode) ? bits(value) : String(value);
 }
 
 function checkBinaryTask() {
@@ -88,7 +105,7 @@ function checkBinaryTask() {
   let correct = 0;
   document.querySelectorAll("#binary-cases .exercise-case").forEach((row, index) => {
     const answer = binaryAnswers[binaryTaskIndex][index].trim();
-    const isCorrect = answer === binaryExpected(task, task.values[index]);
+    const isCorrect = answer.toUpperCase() === binaryExpected(task, task.values[index]);
     if (isCorrect) correct += 1;
     row.querySelector(".case-status").textContent = !answer ? "Offen" : isCorrect ? "✓ Richtig" : "✗ Noch nicht";
     row.querySelector(".case-status").className = `case-status ${!answer ? "" : isCorrect ? "case-pass" : "case-fail"}`;
@@ -108,13 +125,12 @@ function renderBinaryTask() {
     const row = document.createElement("div");
     row.className = "exercise-case";
     const label = document.createElement("label");
-    const binary = value.toString(2).padStart(8, "0");
-    const prompt = task.mode === "toDecimal" || task.mode === "invert" ? binary : task.mode === "increment" ? `${value} + 1` : String(value);
+    const prompt = binaryPrompt(task, value);
     label.textContent = `${prompt} →`;
     const input = document.createElement("input");
     input.className = "text-field";
     input.type = "text";
-    input.inputMode = "numeric";
+    input.inputMode = task.mode === "toHex" ? "text" : "numeric";
     input.autocomplete = "off";
     input.setAttribute("aria-label", `Antwort zu ${prompt}`);
     input.value = binaryAnswers[binaryTaskIndex][index];

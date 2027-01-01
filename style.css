@@ -30,6 +30,25 @@ body {
 button, input, select { font: inherit; }
 button { color: inherit; }
 
+.points-chip {
+  padding: 7px 14px;
+  border: 1px solid #e4cf99;
+  border-radius: 99px;
+  color: #7a5410;
+  background: var(--gold);
+  font-size: 13px;
+  font-weight: 750;
+  text-decoration: none;
+}
+.points-chip:hover { background: #f3e2b8; }
+.load-note { margin: 0 0 16px; padding: 12px 18px; border-radius: 12px; background: var(--mint); color: var(--green-dark); font-weight: 700; }
+.level-badge { display: inline-block; padding: 3px 12px; border-radius: 99px; font-size: 12px; font-weight: 800; }
+.section-heading a { color: var(--green-dark); font-weight: 700; }
+.level-badge.level-1 { background: #e2f4e8; color: #1c6b3d; }
+.level-badge.level-2 { background: #e6eefb; color: #2d55a0; }
+.level-badge.level-3 { background: #fdf0da; color: #8a5a07; }
+.level-badge.level-4 { background: #fbe4ea; color: #a1284c; }
+
 .site-header {
   display: flex;
   align-items: center;
@@ -773,6 +792,10 @@ button:focus-visible, a:focus-visible {
 .task-tab.is-solved:not([aria-current="step"]) { border-color: #af8525; background: #fff3cc; }
 .task-tab.is-locked:not([aria-current="step"]) { border-style: dashed; }
 .task-tab:focus-visible { outline: 3px solid #e8ad29; outline-offset: 2px; }
+.task-tab.level-1 { box-shadow: inset 4px 0 0 #3fa56a; }
+.task-tab.level-2 { box-shadow: inset 4px 0 0 #4a7fd6; }
+.task-tab.level-3 { box-shadow: inset 4px 0 0 #e09a24; }
+.task-tab.level-4 { box-shadow: inset 4px 0 0 #cc3f66; }
 .task-loading { color: #48594e; font-size: 13px; }
 .palette-item:disabled { opacity: .5; cursor: not-allowed; }
 .exercise-panel + .demo-panel { margin-top: 20px; }
@@ -787,3 +810,11 @@ button:focus-visible, a:focus-visible {
 .case-status { font-weight: 700; }
 .case-pass { color: #20613b; }
 .case-fail { color: #973322; }
+.report-summary { display: flex; flex-wrap: wrap; gap: 12px; }
+.report-summary div { flex: 1 1 120px; padding: 14px; border-radius: 12px; background: var(--mint); text-align: center; }
+.report-summary span { display: block; font-size: 13px; }
+.report-summary strong { font-size: 26px; }
+.report-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.report-table th, .report-table td { padding: 8px 4px; border-bottom: 1px solid var(--line); text-align: left; }
+.demo-panel + .demo-panel { margin-top: 20px; }
+#report-link, #report-name, #report-code { width: 100%; margin-bottom: 10px; }

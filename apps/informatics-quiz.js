@@ -21,7 +21,11 @@ const questions = [
   { question: "Wann gibt ein UND-Gatter 1 aus?", answers: ["Wenn beide Eingänge 1 sind", "Wenn mindestens ein Eingang 1 ist", "Wenn beide Eingänge verschieden sind"], correct: 0, explanation: "Bei UND müssen beide Eingänge 1 sein." },
   { question: "Was macht DNS?", answers: ["Es sortiert Tabellen", "Es übersetzt Namen in IP-Adressen", "Es verdoppelt Daten"], correct: 1, explanation: "DNS ordnet Namen unter anderem IP-Adressen zu." },
   { question: "Knobelaufgabe: Wie viele verschiedene Werte kann ein Byte darstellen?", answers: ["8", "255", "256"], correct: 2, explanation: "Acht Bits ermöglichen 2⁸ = 256 verschiedene Kombinationen." },
-  { question: "Knobelaufgabe: Welche SQL-Klausel filtert Zeilen?", answers: ["WHERE", "ORDER BY", "SELECT"], correct: 0, explanation: "WHERE schränkt die ausgewählten Zeilen ein; ORDER BY sortiert." }
+  { question: "Knobelaufgabe: Welche SQL-Klausel filtert Zeilen?", answers: ["WHERE", "ORDER BY", "SELECT"], correct: 0, explanation: "WHERE schränkt die ausgewählten Zeilen ein; ORDER BY sortiert." },
+  { question: "Was gibt len(range(2, 10, 2)) in Python zurück?", answers: ["4", "5", "8"], correct: 0, explanation: "range(2, 10, 2) liefert 2, 4, 6, 8 – die 10 gehört nicht dazu." },
+  { question: "Profi: Wie viele nutzbare Host-Adressen hat ein /26-Netz?", answers: ["26", "62", "64"], correct: 1, explanation: "32 − 26 = 6 Host-Bits: 2⁶ = 64 Adressen, minus Netz- und Broadcast-Adresse." },
+  { question: "Profi: Welche Eigenschaft hat eine gute kryptografische Hashfunktion?", answers: ["Man kann aus dem Hash den Text zurückrechnen", "Eine kleine Änderung der Eingabe ergibt einen ganz anderen Hash", "Längere Texte ergeben längere Hashes"], correct: 1, explanation: "Das ist der Lawineneffekt. Hashes haben eine feste Länge und sind nicht umkehrbar gedacht." },
+  { question: "Profi: Warum kann ein einzelnes Neuron XOR nicht berechnen?", answers: ["Es kann nur addieren, nicht vergleichen", "XOR braucht negative Eingaben", "Die beiden Klassen lassen sich nicht durch eine einzige Gerade trennen"], correct: 2, explanation: "Ein einzelnes Neuron trennt linear; XOR braucht mindestens eine zusätzliche Schicht." }
 ];
 
 const quizPanel = document.querySelector("#quiz-panel");

@@ -47,10 +47,14 @@ const logicTasks = [
   { title: "NOR", description: "Kehre das Ergebnis von ODER um.", expected: (a, b) => !(a || b) },
   { title: "XNOR", description: "Der Ausgang ist 1, wenn beide Eingänge gleich sind.", expected: (a, b) => a === b },
   { title: "Knobelaufgabe: Implikation", description: "A → B ist nur falsch, wenn A = 1 und B = 0.", expected: (a, b) => !a || b },
-  { title: "Knobelaufgabe: Sperre", description: "Der Ausgang ist 1, wenn A = 1 und B = 0.", expected: (a, b) => a && !b }
+  { title: "Knobelaufgabe: Sperre", description: "Der Ausgang ist 1, wenn A = 1 und B = 0.", expected: (a, b) => a && !b },
+  { title: "Mehrheitsentscheid", description: "Drei Eingänge: Der Ausgang ist 1, wenn mindestens zwei Eingänge 1 sind.", inputs: 3, expected: (a, b, c) => a + b + c >= 2 },
+  { title: "Profi: Parität", description: "Der Ausgang ist 1, wenn eine ungerade Anzahl der drei Eingänge 1 ist.", inputs: 3, expected: (a, b, c) => (a + b + c) % 2 === 1 },
+  { title: "Profi: Multiplexer", description: "C wählt aus: Bei C = 0 wird A ausgegeben, bei C = 1 wird B ausgegeben.", inputs: 3, expected: (a, b, c) => c ? b : a }
 ];
-const logicCases = [[false, false], [false, true], [true, false], [true, true]];
-const logicAnswers = logicTasks.map(() => logicCases.map(() => ""));
+const casesFor = (task) => Array.from({ length: 2 ** (task.inputs || 2) }, (_, row) =>
+  Array.from({ length: task.inputs || 2 }, (_, bit) => Boolean(row >> ((task.inputs || 2) - 1 - bit) & 1)));
+const logicAnswers = logicTasks.map((task) => casesFor(task).map(() => ""));
 let logicTaskIndex = 0;
 
 function renderLogicTabs() {
@@ -70,6 +74,7 @@ function renderLogicTabs() {
 
 function checkLogicTask() {
   const task = logicTasks[logicTaskIndex];
+  const logicCases = casesFor(task);
   let correct = 0;
   document.querySelectorAll("#logic-cases .exercise-case").forEach((row, index) => {
     const answer = logicAnswers[logicTaskIndex][index];
@@ -89,14 +94,15 @@ function renderLogicTask() {
   document.querySelector("#logic-task-description").textContent = task.description;
   const cases = document.querySelector("#logic-cases");
   cases.replaceChildren();
-  logicCases.forEach(([a, b], index) => {
+  casesFor(task).forEach((values, index) => {
     const row = document.createElement("div");
     row.className = "exercise-case";
     const label = document.createElement("label");
-    label.textContent = `A = ${Number(a)}, B = ${Number(b)} →`;
+    const assignment = values.map((value, bit) => `${"ABC"[bit]} = ${Number(value)}`).join(", ");
+    label.textContent = `${assignment} →`;
     const select = document.createElement("select");
     select.className = "select-field";
-    select.setAttribute("aria-label", `Ausgang für A ${Number(a)} und B ${Number(b)}`);
+    select.setAttribute("aria-label", `Ausgang für ${assignment}`);
     [["", "?"], ["0", "0"], ["1", "1"]].forEach(([value, text]) => {
       const option = document.createElement("option");
       option.value = value;

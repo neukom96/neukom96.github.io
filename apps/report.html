@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f7f4">
+    <meta name="description" content="Dein Punktestand als Zeugnis – speichern und wieder öffnen per Link.">
+    <title>Zeugnis | Grundlagenfach Informatik</title>
+    <link rel="stylesheet" href="../style.css?v=3">
+    <script src="./flow-tasks.js?v=3" defer></script>
+    <script src="./stars.js?v=3" defer></script>
+    <script src="./report.js?v=3" defer></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="../index.html">Informatik entdecken</a>
+    </header>
+
+    <main class="container">
+      <section class="workspace" aria-labelledby="report-title">
+        <a class="back-button" href="../index.html">← Alle Lern-Apps</a>
+        <p class="eyebrow">Punkte &amp; Noten</p>
+        <h1 id="report-title">Dein Zeugnis</h1>
+
+        <div class="demo-panel">
+          <div class="report-summary">
+            <div><span>Note</span><strong id="report-grade">1.0</strong></div>
+            <div><span>Punkte</span><strong id="report-points">0</strong></div>
+            <div><span>Sterne</span><strong id="report-stars">0</strong></div>
+          </div>
+          <p class="helper-text">Note = 1 + 5 × Punkte / (80 % aller Punkte), höchstens 6. Es ist eine Übungsnote zur Selbsteinschätzung und nicht fälschungssicher.</p>
+          <table class="report-table">
+            <thead><tr><th>App</th><th>Start</th><th>Basis</th><th>Fortg.</th><th>Profi</th><th>Punkte</th></tr></thead>
+            <tbody id="report-rows"></tbody>
+          </table>
+        </div>
+
+        <div class="demo-panel">
+          <h2>Speichern</h2>
+          <p>Dein Fortschritt gilt nur für diesen Browser-Tab. Kopiere den Link und bewahre ihn auf – wenn du ihn öffnest, ist dein Stand wieder da.</p>
+          <label class="field-label" for="report-name">Dein Name (optional, steht im Link)</label>
+          <input class="text-field" id="report-name" maxlength="60" autocomplete="off">
+          <label class="field-label" for="report-link">Speicher-Link</label>
+          <input class="text-field" id="report-link" readonly>
+          <p><button class="button" id="report-copy" type="button">Link kopieren</button></p>
+
+          <h2>Wieder öffnen</h2>
+          <label class="field-label" for="report-code">Speicher-Link einfügen</label>
+          <input class="text-field" id="report-code" autocomplete="off">
+          <p>
+            <button class="button" id="report-load" type="button">Stand laden</button>
+            <button class="button secondary" id="report-reset" type="button">Alles zurücksetzen</button>
+          </p>
+          <p id="report-message" role="status" aria-live="polite"></p>
+        </div>
+      </section>
+      <footer class="site-footer">Grundlagenfach Informatik · Kleine Apps, grosse Ideen</footer>
+    </main>
+  </body>
+</html>

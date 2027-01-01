@@ -4,23 +4,21 @@ Eine kleine, responsive Sammlung interaktiver Lern-Apps zu Binärzahlen, Logikga
 
 ## Dateien
 
-- `index.html`: Dashboard und Links zu den Apps.
+- `index.html` und `apps/dashboard.js`: Startseite mit den App-Karten.
 - `style.css`: Gemeinsames Layout und Design.
-- `apps/binary-converter.html` und `apps/binary-converter.js`: Binär-Umrechner.
-- `apps/logic-lab.html` und `apps/logic-lab.js`: Logikgatter.
-- `apps/alu-builder.html` und `apps/alu-builder.js`: Top-down-Drag-and-drop-Arbeitsfläche mit festen Ein- und Ausgängen zum Verbinden von Logikgattern, Addierern und einer kleinen ALU.
-- `apps/crypto-workbench.html`, `apps/crypto-workbench.css` und `apps/crypto-workbench.js`: Drag-and-drop-Arbeitsfläche für die Caesar-Chiffre mit Buchstaben-Zahlen-Codierung, modularer Konstantenaddition, Rückcodierung und Live-Testfällen.
-- `apps/module-lab.html`, `apps/module-lab.css`, `apps/module-lab.js` und `apps/module-graph.js`: Modul-Werkstätten zu Funktionen, Codierung, Datenbanken, Netzwerken und künstlichen Neuronen. Das Thema wird über den Link im Dashboard ausgewählt; alle Tabellendaten sind fiktiv.
-- `apps/informatics-quiz.html` und `apps/informatics-quiz.js`: Informatik-Quiz.
-- `apps/stars.js`: Gemeinsame, auf den Browser-Tab beschränkte Sternespeicherung.
+- `apps/lab.html`, `apps/lab.js`, `apps/lab.css`: Baustein-Apps. `?app=` wählt PyFlow (`py`), Textzauber (`text`), Listenjagd (`list`), Chip-Schmiede (`alu`), Geheimbote (`crypto`), ByteMix (`bytes`), Query-Quest (`db`), Paketpost (`net`) oder Neuron-Funken (`ai`).
+- `apps/flow-lib.js` (Bausteine), `apps/flow-core.js` (Auswertung), `apps/flow-editor.js` (Arbeitsfläche), `apps/flow-tasks.js` (Aufgaben).
+- `apps/binary-converter.*` (Bit-Blitz), `apps/logic-lab.*` (Logik-Lichter), `apps/informatics-quiz.*` (Hirnsprint).
+- `apps/stars.js`: Sterne, Punkte und Speicher-Link. `apps/report.*`: Zeugnis.
+- `apps/alu-builder.html`, `apps/crypto-workbench.html`, `apps/module-lab.html`: Weiterleitungen für alte Links.
 
-Jede Werkstatt und das Quiz bieten mindestens acht Aufgaben, darunter Knobelaufgaben. Die Aufgabentabs zeigen den Titel sowie einen leeren oder erhaltenen Stern. In der Funktions-Werkstatt lassen sich zusätzlich Funktionen mit mehreren benannten Eingängen und verzweigten Verbindungen auf einer Arbeitsfläche zusammensetzen. Übungen prüfen mehrere Beispiele unmittelbar; bei der ALU und der Chiffren-Werkstatt bestätigt die Prüftaste die Lösung. Sterne werden einmal pro Aufgabe im Sitzungsspeicher des aktuellen Browser-Tabs gezählt und nicht dauerhaft gespeichert. In der ALU können gesperrte Aufgaben angesehen werden; ihre Bearbeitung wird nacheinander freigeschaltet. Die ALU-Schaltungen und freigeschalteten Module werden beim Neuladen zurückgesetzt. Die Aufgaben verwenden ausschliesslich fiktive Daten.
+Aufgaben gibt es auf vier Stufen: Start (1 Punkt), Basis (2), Fortgeschritten (3) und Profi (5). Der Fortschritt gilt für den aktuellen Browser-Tab; über den Link im Zeugnis lässt er sich sichern und wieder öffnen (nicht fälschungssicher). Neue Aufgaben nur am Ende einer App anfügen, weil der Speicher-Link die Aufgaben über ihre Position erkennt. Alle Daten sind fiktiv.
 
 ## Lokal starten
 
 `index.html` direkt im Browser öffnen.
 
-Für die Tests `tests/module-graph.html` und `tests/task-tabs.html` im Browser öffnen.
+Für die Tests `tests/flow.html` und `tests/task-tabs.html` im Browser öffnen.
 
 ## Mit GitHub Pages veröffentlichen
 

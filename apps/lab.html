@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7f4">
+  <meta name="description" content="Informatik-Aufgaben lösen, indem man Bausteine verbindet – mit Live-Tests.">
+  <title>Baustein-Labor | Grundlagenfach Informatik</title>
+  <link rel="stylesheet" href="../style.css?v=3">
+  <link rel="stylesheet" href="./lab.css?v=3">
+  <script src="./flow-lib.js?v=3" defer></script>
+  <script src="./flow-core.js?v=3" defer></script>
+  <script src="./flow-tasks.js?v=3" defer></script>
+  <script src="./stars.js?v=3" defer></script>
+  <script src="./flow-editor.js?v=3" defer></script>
+  <script src="./lab.js?v=3" defer></script>
+</head>
+<body class="lab-page">
+  <header class="site-header">
+    <a class="brand" href="../index.html">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M5 5.5h5v5H5zm9 0h5v5h-5zm-9 9h5v5H5zm9 0h5v5h-5z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+      </span>
+      Informatik entdecken
+    </a>
+    <span class="header-note">Interaktive Lern-Apps</span>
+  </header>
+
+  <main class="lab">
+    <section class="lab-head">
+      <a class="lab-back" href="../index.html">← Alle Apps</a>
+      <span class="lab-icon" id="app-icon" aria-hidden="true"></span>
+      <div class="lab-title">
+        <p class="eyebrow" id="app-topic"></p>
+        <h1 id="app-name">Baustein-Labor</h1>
+        <p id="app-tagline">Wird geladen … (JavaScript erforderlich)</p>
+      </div>
+      <div class="lab-score">
+        <strong id="app-score"></strong>
+        <div class="score-track"><div id="app-bar"></div></div>
+      </div>
+    </section>
+
+    <div class="lab-layout">
+      <nav id="task-list" class="lab-tasks" aria-label="Aufgabe auswählen"></nav>
+
+      <div class="lab-main">
+        <article class="task-card" aria-labelledby="task-title">
+          <span id="task-level" class="level-badge"></span>
+          <h2 id="task-title"></h2>
+          <p id="task-text"></p>
+          <code id="task-signature" class="signature"></code>
+          <ul id="hints" class="hints" aria-live="polite"></ul>
+          <button id="hint-button" type="button" class="hint-button">Tipp anzeigen</button>
+          <div id="success" class="success" hidden>
+            <span id="success-text">Super gelöst!</span>
+            <button id="next-button" type="button">Nächste Aufgabe →</button>
+          </div>
+        </article>
+
+        <section id="editor" aria-label="Arbeitsfläche"></section>
+
+        <section class="test-panel" aria-labelledby="tests-title">
+          <div class="test-head">
+            <h2 id="tests-title">Live-Tests</h2>
+            <p id="test-summary" role="status" aria-live="polite"></p>
+          </div>
+          <div class="table-scroll">
+            <table id="tests"><thead><tr></tr></thead><tbody></tbody></table>
+          </div>
+        </section>
+
+        <details class="code-panel" open>
+          <summary>Dein Python-Code</summary>
+          <pre id="code"></pre>
+        </details>
+      </div>
+    </div>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <footer class="site-footer">Grundlagenfach Informatik · Dein Fortschritt gilt für diesen Tab – sichere ihn im <a href="./report.html">Zeugnis</a> als Link.</footer>
+  </main>
+</body>
+</html>
