@@ -178,21 +178,101 @@ const FlowLib = (() => {
   def("XOR", "gate", "XOR", "a:n,b:n", "r:n", (a, b) => bit(!a !== !b), (a, b) => `${a} ^ ${b}`);
   def("NOT", "gate", "NICHT", "a:n", "r:n", (a) => bit(!a), (a) => `1 - ${a}`);
   def("NAND", "gate", "NAND", "a:n,b:n", "r:n", (a, b) => bit(!(a && b)), (a, b) => `1 - (${a} & ${b})`);
-  def("HA", "module", "Halbaddierer", "a:n,b:n", "s:n,c:n", (a, b) => [bit(!a !== !b), bit(a && b)], (a, b) => `halbaddierer(${a}, ${b})`);
-  def("FA", "module", "Volladdierer", "a:n,b:n,cin:n", "s:n,cout:n", (a, b, c) => [(a + b + c) % 2, bit(a + b + c >= 2)], (a, b, c) => `volladdierer(${a}, ${b}, ${c})`);
-  def("MUX", "module", "Multiplexer", "a:n,b:n,sel:n", "y:n", (a, b, s) => s ? b : a, (a, b, s) => `mux(${a}, ${b}, ${s})`);
-  def("ADD2", "module", "2-Bit-Addierer", "a1:n,a0:n,b1:n,b0:n,cin:n", "s1:n,s0:n,cout:n", (a1, a0, b1, b0, c) => {
-    const total = 2 * (a1 + b1) + a0 + b0 + c;
-    return [(total >> 1) & 1, total & 1, total >> 2];
-  }, (...a) => `add_2bit(${a.join(", ")})`);
-
-  def("neuron", "module", "Neuron", "x1:n,x2:n,w1:n,w2:n,s:n", "y:n", (x1, x2, w1, w2, s) => bit(x1 * w1 + x2 * w2 >= s), (...a) => `neuron(${a.join(", ")})`);
   def("step_fn", "compare", "Schwelle: x ≥ s → 1", "x:n,s:n", "y:n", (x, s) => bit(x >= s), (x, s) => `1 if ${x} >= ${s} else 0`);
   def("relu", "math", "ReLU: max(0, x)", "x:n", "r:n", (x) => Math.max(0, x), (x) => `max(0, ${x})`);
 
-  def("maximum2", "module", "mein max2", "a:n,b:n", "r:n", (a, b) => Math.max(a, b), (a, b) => `max2(${a}, ${b})`);
-  def("is_even", "module", "ist_gerade", "x:n", "r:b", (x) => x % 2 === 0, (x) => `ist_gerade(${x})`);
-  def("caesar", "module", "Caesar-Wort", "wort:s,k:n", "r:s", (w, k) => Array.from(w).map((c) => String.fromCharCode(65 + (((letter(c) + k) % 26) + 26) % 26)).join(""), (w, k) => `caesar(${w}, ${k})`);
+  // Erklärung und Beispielwerte pro Baustein; das Beispiel-Ergebnis wird berechnet.
+  const help = {
+    zahl: ["Eine feste Zahl. Tippe sie direkt in den Baustein."],
+    text: ["Ein fester Text. Tippe ihn ohne Anführungszeichen ein – Leerzeichen zählen mit."],
+    add: ["Addiert zwei Zahlen.", 2, 3],
+    sub: ["Zieht b von a ab.", 10, 4],
+    mul: ["Multipliziert zwei Zahlen.", 4, 5],
+    div: ["Teilt a durch b, mit Nachkommastellen.", 7, 2],
+    floordiv: ["Ganzzahlige Division: Wie oft passt b ganz in a?", 17, 5],
+    mod: ["Rest beim Teilen von a durch b.", 17, 5],
+    power: ["a hoch b.", 2, 3],
+    abs: ["Betrag: Abstand zur 0.", -4],
+    min: ["Gibt den kleineren der beiden Werte zurück.", 3, 8],
+    max: ["Gibt den grösseren der beiden Werte zurück.", 3, 8],
+    round1: ["Rundet auf eine Nachkommastelle.", 4.66],
+    gt: ["Ist a grösser als b? Antwort: True oder False.", 5, 3],
+    ge: ["Ist a grösser als oder gleich b?", 3, 3],
+    lt: ["Ist a kleiner als b?", 5, 3],
+    eq: ["Sind a und b genau gleich?", "a", "a"],
+    and: ["True nur, wenn beides True ist.", true, false],
+    or: ["True, wenn mindestens eines True ist.", true, false],
+    not: ["Dreht um: True wird False und umgekehrt.", true],
+    if: ["Ist die Bedingung True, kommt «dann» heraus, sonst «sonst»."],
+    upper: ["Macht alle Buchstaben gross.", "Hallo"],
+    lower: ["Macht alle Buchstaben klein.", "Hallo"],
+    concat: ["Hängt Text b direkt an Text a (ohne Leerzeichen).", "Haus", "Tür"],
+    repeat: ["Wiederholt den Text n-mal.", "ha", 3],
+    length: ["Zählt die Zeichen eines Textes oder die Elemente einer Liste.", "Python"],
+    reverse: ["Dreht den Text um.", "Hallo"],
+    first: ["Gibt die ersten n Zeichen zurück.", "Python", 2],
+    rest: ["Lässt die ersten n Zeichen weg und gibt den Rest zurück.", "Python", 2],
+    last: ["Gibt nur das letzte Zeichen zurück.", "Python"],
+    step: ["Nimmt ab Position start jedes zweite Zeichen. Die Positionen beginnen bei 0.", "abcdef", 1],
+    count: ["Zählt, wie oft z im Text s vorkommt.", "Banane", "n"],
+    contains: ["Kommt «teil» im Text s vor?", "au", "Haus"],
+    replace: ["Ersetzt in s jedes «alt» durch «neu».", "Hallo", "l", "x"],
+    str: ["Macht aus einem Wert einen Text.", 42],
+    split: ["Zerlegt einen Satz an den Leerzeichen in eine Liste von Wörtern.", "ich bin da"],
+    join: ["Verbindet die Texte einer Liste; «sep» steht jeweils dazwischen.", ["a", "b", "c"], "-"],
+    sum: ["Addiert alle Zahlen der Liste.", [1, 2, 3]],
+    lmax: ["Grösste Zahl der Liste.", [3, 9, 4]],
+    lmin: ["Kleinste Zahl der Liste.", [3, 9, 4]],
+    sorted: ["Sortiert die Liste aufsteigend.", [3, 1, 2]],
+    lreverse: ["Dreht die Reihenfolge der Liste um.", [1, 2, 3]],
+    item: ["Holt das Element an Position i. Gezählt wird ab 0; −1 ist das letzte.", [7, 8, 9], 1],
+    take: ["Gibt die ersten n Elemente zurück.", [7, 8, 9], 2],
+    range: ["Erzeugt die Liste 1, 2, … bis n.", 4],
+    append: ["Hängt x hinten an die Liste an.", [1, 2], 3],
+    map_add: ["Addiert n zu jedem Element.", [1, 2, 3], 10],
+    map_mul: ["Multipliziert jedes Element mit n.", [1, 2, 3], 10],
+    map_mod: ["Nimmt von jedem Element den Rest beim Teilen durch n.", [26, 27, 5], 26],
+    map_sq: ["Quadriert jedes Element.", [1, 2, 3]],
+    keep_gt: ["Behält nur die Zahlen, die grösser als n sind.", [1, 8, 3], 2],
+    keep_even: ["Behält nur die geraden Zahlen.", [1, 2, 3, 4]],
+    zip_add: ["Addiert Liste k Stelle für Stelle zu a. Ist k kürzer, beginnt sie wieder von vorn.", [1, 2, 3], [10, 20]],
+    zip_sub: ["Zieht Liste k Stelle für Stelle von a ab. k wird bei Bedarf wiederholt.", [11, 22, 13], [10, 20]],
+    zip_mul: ["Multipliziert zwei gleich lange Listen Stelle für Stelle.", [2, 3], [4, 5]],
+    zip_xor: ["Verknüpft jede Zahl aus a per XOR (bitweise «verschieden») mit k.", [5, 6], [3]],
+    letternum: ["Macht aus einem Grossbuchstaben seine Nummer: A = 0, B = 1, …", "C"],
+    numletter: ["Macht aus einer Nummer 0–25 den Buchstaben.", 2],
+    letters: ["Macht aus einem Wort die Liste der Buchstabennummern.", "ABC"],
+    word: ["Macht aus einer Liste von Nummern wieder ein Wort.", [0, 1, 2]],
+    sub_from: ["Rechnet für jedes Element n − Element.", 25, [0, 1, 25]],
+    utf8: ["Wandelt Text in seine UTF-8-Bytes um.", "Aä"],
+    hex2: ["Schreibt eine Zahl 0–255 als zwei Hexziffern.", 255],
+    bin8: ["Schreibt eine Zahl 0–255 als 8 Bits.", 5],
+    frombin: ["Liest einen Text aus 0 und 1 als Zahl.", "101"],
+    fromhex: ["Liest einen Hextext als Zahl.", "FF"],
+    hexlist: ["Macht aus jedem Byte zwei Hexziffern.", [65, 255]],
+    binlist: ["Macht aus jedem Byte 8 Bits.", [65, 5]],
+    where_eq: ["Behält nur die Zeilen, in denen die Spalte genau den Wert hat. Beispiel: ort = Bern."],
+    where_lt: ["Behält nur die Zeilen, in denen die Spalte kleiner als die Zahl ist."],
+    where_gt: ["Behält nur die Zeilen, in denen die Spalte grösser als die Zahl ist."],
+    order_asc: ["Sortiert die Zeilen nach der Spalte, kleinster Wert zuerst."],
+    order_desc: ["Sortiert die Zeilen nach der Spalte, grösster Wert zuerst."],
+    limit: ["Behält nur die ersten n Zeilen."],
+    select: ["Gibt nur die Werte einer Spalte als Liste zurück. Den Spaltennamen gibst du mit dem Baustein «Text» an."],
+    rows: ["Zählt die Zeilen der Tabelle."],
+    join_on: ["Verbindet Zeilen zweier Tabellen, die in der Spalte denselben Wert haben."],
+    dns: ["Sucht zu einem Namen die IP-Adresse.", "schule.example"],
+    ipsplit: ["Zerlegt eine IP-Adresse in ihre vier Zahlen (Oktette).", "192.0.2.35"],
+    ipjoin: ["Setzt vier Oktette zu einer IP-Adresse zusammen.", 10, 0, 0, 1],
+    band: ["Bitweises UND: Ein Bit bleibt nur 1, wenn es in a und b 1 ist.", 200, 192],
+    bor: ["Bitweises ODER: Ein Bit ist 1, wenn es in a oder b 1 ist.", 192, 5],
+    AND: ["1 nur, wenn beide Eingänge 1 sind.", 1, 0],
+    OR: ["1, wenn mindestens ein Eingang 1 ist.", 1, 0],
+    XOR: ["1, wenn die Eingänge verschieden sind.", 1, 0],
+    NOT: ["Dreht das Bit um.", 1],
+    NAND: ["0 nur, wenn beide Eingänge 1 sind.", 1, 1],
+    step_fn: ["1, wenn x mindestens so gross wie die Schwelle s ist, sonst 0.", 3, 2],
+    relu: ["Negative Werte werden zu 0, positive bleiben.", -2]
+  };
 
-  return { F, cats };
+  return { F, cats, help };
 })();

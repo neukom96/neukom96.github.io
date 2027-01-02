@@ -190,6 +190,22 @@ const FlowCore = (() => {
     return counts;
   }
 
+  // Nur Grundfunktionen und selbst gebaute Module (nie das der aktuellen Aufgabe).
+  function palette(app, index, locked = new Set()) {
+    return [...app.blocks, ...Object.keys(app.unlock).filter((name) => !locked.has(name) && app.unlock[name] !== index)];
+  }
+
+  // Kurzes Beispiel zu einem Baustein, direkt aus seiner Funktion berechnet.
+  function example(name) {
+    const definition = F()[name];
+    const [, ...args] = FlowLib.help[name];
+    if (!args.length) return "";
+    const result = definition.run(...structuredClone(args));
+    const given = definition.inputs.map((pin, i) => `${pin.name}=${literal(args[i])}`).join(", ");
+    const got = definition.outputs.length > 1 ? definition.outputs.map((pin, i) => `${pin.name}=${literal(result[i])}`).join(", ") : literal(result);
+    return `${given} → ${got}`;
+  }
+
   function literal(value) {
     if (typeof value === "boolean") return value ? "True" : "False";
     if (typeof value === "string") return JSON.stringify(value);
@@ -227,5 +243,5 @@ const FlowCore = (() => {
     return [`def ${task.fn}(${task.inputs.map((pin) => pin.name).join(", ")}):`, ...lines, `    return ${results.join(", ")}`].join("\n");
   }
 
-  return { compatible, typeName, pins, createEvaluator, runTests, expected, same, emptyGraph, buildSolution, solutionBlocks, literal, toPython };
+  return { compatible, typeName, pins, createEvaluator, runTests, expected, same, emptyGraph, buildSolution, solutionBlocks, palette, example, literal, toPython };
 })();

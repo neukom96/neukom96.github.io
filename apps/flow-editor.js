@@ -27,7 +27,7 @@ const FlowEditor = (() => {
   };
 
   function create(container, { onChange, onCase }) {
-    let task, graph, blocks, locked, caseIndex = 0;
+    let task, graph, blocks, caseIndex = 0;
     let width = 960, height = 600, scale = 1;
     let history = [], future = [];
     let pending = null;
@@ -289,6 +289,7 @@ const FlowEditor = (() => {
         card.dataset.key = `node:${node.id}`;
         card.setAttribute("aria-label", `Baustein ${definition.label}. Entf löscht ihn, Pfeiltasten verschieben ihn.`);
         const head = el("div", "fe-title", definition.label);
+        head.title = FlowLib.help[node.fn][0];
         card.append(head);
         if (definition.param) {
           const input = el("input", "fe-value");
@@ -625,33 +626,33 @@ const FlowEditor = (() => {
     });
 
     function renderPalette() {
-      const groups = new Map();
-      blocks.forEach((name) => {
-        const cat = FlowLib.F[name].cat;
-        if (!groups.has(cat)) groups.set(cat, []);
-        groups.get(cat).push(name);
-      });
-      palette.replaceChildren(...[...groups].map(([cat, names]) => {
-        const group = el("div", "fe-group");
-        group.style.setProperty("--cat", FlowLib.cats[cat].color);
-        group.append(el("span", "fe-group-name", FlowLib.cats[cat].label));
-        names.forEach((name) => group.append(paletteChip(name)));
-        return group;
-      }));
+      const section = (title, names, compact) => {
+        if (!names.length) return [];
+        const group = el("div", compact ? "fe-group compact" : "fe-group");
+        group.append(...names.map((name) => {
+          const definition = FlowLib.F[name];
+          const card = el("div", "fe-block");
+          card.style.setProperty("--cat", FlowLib.cats[definition.cat].color);
+          card.append(paletteChip(name));
+          if (compact) card.title = FlowLib.help[name][0];
+          else card.append(el("p", "", FlowLib.help[name][0]));
+          const example = FlowCore.example(name);
+          if (example) card.append(el("code", "", example));
+          return card;
+        }));
+        return [el("h3", "fe-heading", title), group];
+      };
+      const built = blocks.filter((name) => FlowLib.F[name].cat === "module");
+      palette.replaceChildren(
+        ...section("Grundfunktionen", blocks.filter((name) => !built.includes(name))),
+        ...section("Deine gebauten Funktionen", built, true)
+      );
     }
 
     function paletteChip(name) {
       const definition = FlowLib.F[name];
-      const isLocked = locked.has(name);
-      const chip = button("fe-chip", isLocked ? `🔒 ${definition.label}` : definition.label);
-      if (isLocked) {
-        chip.setAttribute("aria-disabled", "true");
-        chip.title = `Modul noch gesperrt: Löse zuerst «${locked.get(name)}».`;
-        chip.addEventListener("click", () => say(chip.title, "bad"));
-        return chip;
-      }
-      const signature = definition.inputs.map((pin) => pin.name).join(", ");
-      chip.title = definition.param ? "Fester Wert" : `${definition.label} · Eingänge: ${signature}`;
+      const chip = button("fe-chip", definition.label);
+      chip.title = "Auf die Fläche ziehen oder anklicken";
       chip.addEventListener("click", (event) => {
         if (event.detail === 0) addNode(name);
       });
@@ -723,7 +724,6 @@ const FlowEditor = (() => {
         task = nextTask;
         graph = nextGraph;
         blocks = options.blocks;
-        locked = options.locked;
         caseIndex = 0;
         history = [];
         future = [];

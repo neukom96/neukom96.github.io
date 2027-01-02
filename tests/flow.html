@@ -25,8 +25,9 @@
             if (!result.pass) failures.push(`${where}: Test ${number + 1} erwartet ${FlowCore.literal(result.want)}, erhalten ${result.got.map((item) => item.error || FlowCore.literal(item.value))}`);
           });
           FlowCore.solutionBlocks(task).forEach((_, name) => {
-            if (!app.blocks.includes(name) && !task.extra.includes(name)) failures.push(`${where}: Baustein ${name} fehlt in der Palette`);
+            if (!app.blocks.includes(name) && !(app.unlock[name] < index)) failures.push(`${where}: Baustein ${name} ist hier noch nicht gebaut`);
           });
+          if (index && task.level < app.tasks[index - 1].level) failures.push(`${where}: Stufe sinkt`);
           solution.wires.forEach((wire) => {
             const pins = (id) => FlowCore.pins(task, solution.nodes.find((node) => node.id === id));
             if (!FlowCore.compatible(pins(wire.from).outputs[wire.out].type, pins(wire.to).inputs[wire.in].type)) failures.push(`${where}: Typen passen nicht (${wire.from} → ${wire.to})`);
@@ -37,10 +38,22 @@
           failures.push(`${where}: ${error.message}`);
         }
       });
-      Object.entries(app.unlock || {}).forEach(([name, index]) => {
-        if (!app.tasks[index] || !app.blocks.includes(name)) failures.push(`${app.name}: Modul ${name} falsch konfiguriert`);
-      });
     });
+    Object.keys(FlowLib.F).forEach((name) => {
+      try {
+        if (!FlowLib.help[name]) throw new Error("ohne Erklärung");
+        FlowCore.example(name);
+      } catch (error) {
+        failures.push(`Baustein ${name}: ${error.message}`);
+      }
+    });
+    Object.values(FlowApps).forEach((app) => app.tasks.forEach((task, index) => {
+      // Ohne gelöste Aufgaben gibt es nur die Grundfunktionen, nie das Modul der eigenen Aufgabe.
+      const open = FlowCore.palette(app, index);
+      const closed = FlowCore.palette(app, index, new Set(Object.keys(app.unlock)));
+      if (closed.join() !== app.blocks.join()) failures.push(`${app.name} ${index + 1}: mehr als die Grundfunktionen`);
+      if (open.includes(task.fn)) failures.push(`${app.name} ${index + 1}: eigenes Modul in der Auswahl`);
+    }));
     document.querySelector("#result").textContent = failures.length ? `${failures.length} Fehler in ${count} Aufgaben` : `Alle ${count} Aufgaben bestanden.`;
     document.querySelector("#failures").replaceChildren(...failures.map((text) => Object.assign(document.createElement("li"), { textContent: text })));
   </script>

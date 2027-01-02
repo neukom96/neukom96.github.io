@@ -6,14 +6,14 @@
   <meta name="theme-color" content="#f5f7f4">
   <meta name="description" content="Informatik-Aufgaben lösen, indem man Bausteine verbindet – mit Live-Tests.">
   <title>Baustein-Labor | Grundlagenfach Informatik</title>
-  <link rel="stylesheet" href="../style.css?v=3">
-  <link rel="stylesheet" href="./lab.css?v=3">
-  <script src="./flow-lib.js?v=3" defer></script>
-  <script src="./flow-core.js?v=3" defer></script>
-  <script src="./flow-tasks.js?v=3" defer></script>
-  <script src="./stars.js?v=3" defer></script>
-  <script src="./flow-editor.js?v=3" defer></script>
-  <script src="./lab.js?v=3" defer></script>
+  <link rel="stylesheet" href="../style.css?v=4">
+  <link rel="stylesheet" href="./lab.css?v=4">
+  <script src="./flow-lib.js?v=4" defer></script>
+  <script src="./flow-core.js?v=4" defer></script>
+  <script src="./flow-tasks.js?v=4" defer></script>
+  <script src="./stars.js?v=4" defer></script>
+  <script src="./flow-editor.js?v=4" defer></script>
+  <script src="./lab.js?v=4" defer></script>
 </head>
 <body class="lab-page">
   <header class="site-header">
@@ -34,6 +34,7 @@
         <p class="eyebrow" id="app-topic"></p>
         <h1 id="app-name">Baustein-Labor</h1>
         <p id="app-tagline">Wird geladen … (JavaScript erforderlich)</p>
+        <p class="lab-howto">Du startest mit wenigen Grundfunktionen. Jede gelöste Aufgabe wird zu einer neuen Funktion für die nächsten Aufgaben. Umfang: 1–2 Lektionen.</p>
       </div>
       <div class="lab-score">
         <strong id="app-score"></strong>
@@ -49,6 +50,8 @@
           <span id="task-level" class="level-badge"></span>
           <h2 id="task-title"></h2>
           <p id="task-text"></p>
+          <p id="task-example" class="task-example"></p>
+          <p id="task-build" class="task-build" hidden></p>
           <code id="task-signature" class="signature"></code>
           <ul id="hints" class="hints" aria-live="polite"></ul>
           <button id="hint-button" type="button" class="hint-button">Tipp anzeigen</button>

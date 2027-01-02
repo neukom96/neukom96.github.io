@@ -1,7 +1,7 @@
 const appKey = new URLSearchParams(location.search).get("app");
 const app = FlowApps[Object.hasOwn(FlowApps, appKey) ? appKey : "py"];
 const $ = (selector) => document.querySelector(selector);
-const storageKey = (index) => `informatik-graph-${app.key}-${index}`;
+const storageKey = (index) => `informatik-graph2-${app.key}-${index}`;
 const graphs = new Map();
 const hintsShown = new Map();
 let taskIndex = 0;
@@ -50,15 +50,13 @@ function loadGraph(index) {
   return FlowCore.emptyGraph(task);
 }
 
-const moduleTitle = (name) => app.tasks[app.unlock?.[name]]?.title;
+const moduleTitle = (name) => app.tasks[app.unlock[name]]?.title;
 function lockedModules() {
-  return new Map(Object.entries(app.unlock || {}).filter(([, index]) => !StarProgress.has(app.key, index)).map(([name]) => [name, moduleTitle(name)]));
+  return new Map(Object.entries(app.unlock).filter(([, index]) => !StarProgress.has(app.key, index)).map(([name]) => [name, moduleTitle(name)]));
 }
 
 function paletteFor(task) {
-  if (task.level > 1) return app.blocks;
-  const needed = [...FlowCore.solutionBlocks(task).keys(), ...task.extra];
-  return [...new Set([...app.blocks, ...needed])].filter((name) => needed.includes(name));
+  return FlowCore.palette(app, app.tasks.indexOf(task), lockedModules());
 }
 
 function renderTasks() {
@@ -100,12 +98,40 @@ function selectTask(index) {
   badge.className = `level-badge level-${task.level}`;
   $("#task-title").textContent = `${index + 1}. ${task.title}`;
   $("#task-text").textContent = task.text;
+  const sample = task.tests[0];
+  $("#task-example").textContent = `Beispiel: ${task.inputs.map((pin) => `${pin.name} = ${clip(sample[pin.name])}`).join(", ")} → ${FlowCore.expected(task, sample).map((value, i) => `${task.outputs[i].name} = ${clip(value)}`).join(", ")}`;
   $("#task-signature").textContent = `def ${task.fn}(${task.inputs.map((pin) => `${pin.name}: ${pythonType(pin.type)}`).join(", ")}) -> ${task.outputs.map((pin) => pythonType(pin.type)).join(", ")}`;
   history.replaceState(null, "", `?app=${app.key}&aufgabe=${index + 1}`);
   renderHints();
-  editor.load(task, graph, { blocks: paletteFor(task), locked: lockedModules() });
+  renderBuildNote();
+  editor.load(task, graph, { blocks: paletteFor(task) });
   renderTasks();
   evaluate();
+}
+
+// Zeigt, welche Funktion entsteht und welche für die Lösung noch fehlt.
+function renderBuildNote() {
+  const note = $("#task-build");
+  const task = app.tasks[taskIndex];
+  const label = FlowLib.F[task.fn].label;
+  const lines = [[StarProgress.has(app.key, taskIndex) ? `✅ Du hast «${label}» gebaut. Du findest sie in den anderen Aufgaben.` : `🛠 Neue Funktion: Löse die Aufgabe, dann erhältst du «${label}» als Baustein.`]];
+  const locked = lockedModules();
+  [...FlowCore.solutionBlocks(task).keys()].filter((name) => locked.has(name)).forEach((name) => {
+    const link = document.createElement("a");
+    link.href = `?app=${app.key}&aufgabe=${app.unlock[name] + 1}`;
+    link.textContent = `Aufgabe ${app.unlock[name] + 1} «${moduleTitle(name)}»`;
+    lines.push([`🔒 Dir fehlt noch «${FlowLib.F[name].label}». Baue sie zuerst in `, link, "."]);
+  });
+  note.replaceChildren(...lines.map((parts) => {
+    const line = document.createElement("span");
+    line.append(...parts);
+    return line;
+  }));
+}
+
+function clip(value) {
+  const text = FlowCore.literal(value);
+  return text.length > 90 ? `${text.slice(0, 89)}…` : text;
 }
 
 function pythonType(type) {
@@ -118,7 +144,7 @@ function renderHints() {
   const list = $("#hints");
   const hints = [
     task.hint,
-    `Du brauchst: ${[...FlowCore.solutionBlocks(task)].map(([name, amount]) => `${amount}× «${FlowLib.F[name].label}»`).join(", ")}.`
+    `Du brauchst: ${[...FlowCore.solutionBlocks(task)].map(([name, amount]) => `${amount}× «${FlowLib.F[name].label}»${lockedModules().has(name) ? " (noch nicht gebaut)" : ""}`).join(", ")}.`
   ];
   list.replaceChildren(...hints.slice(0, count).map((text) => {
     const item = document.createElement("li");
@@ -204,17 +230,11 @@ function nextTask() {
 function celebrate() {
   const level = Levels[app.tasks[taskIndex].level];
   const toast = $("#toast");
-  const unlocked = Object.entries(app.unlock || {}).filter(([, index]) => index === taskIndex).map(([name]) => FlowLib.F[name].label);
-  toast.textContent = `★ +${level.points} ${level.points === 1 ? "Punkt" : "Punkte"}${unlocked.length ? ` · Neues Modul freigeschaltet: ${unlocked.join(", ")}` : ""}`;
+  toast.textContent = `★ +${level.points} ${level.points === 1 ? "Punkt" : "Punkte"} · Neue Funktion freigeschaltet: ${FlowLib.F[app.tasks[taskIndex].fn].label}`;
   toast.classList.add("show");
   clearTimeout(celebrate.timer);
   celebrate.timer = setTimeout(() => toast.classList.remove("show"), 3500);
-  if (unlocked.length) {
-    // Palette neu aufbauen, damit das neue Modul sofort nutzbar ist.
-    const index = editor.caseIndex;
-    editor.load(app.tasks[taskIndex], editor.graph, { blocks: paletteFor(app.tasks[taskIndex]), locked: lockedModules() });
-    editor.setCase(index);
-  }
+  renderBuildNote();
 }
 
 $("#next-button").addEventListener("click", () => {

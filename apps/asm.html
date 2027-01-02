@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7f4">
+  <meta name="description" content="Pseudo-Assembler: Programm aus Befehlsblöcken bauen, in Maschinensprache übersetzen und in Echtzeit ausführen.">
+  <title>CPU-Cockpit | Grundlagenfach Informatik</title>
+  <link rel="stylesheet" href="../style.css?v=4">
+  <link rel="stylesheet" href="./lab.css?v=4">
+  <link rel="stylesheet" href="./asm.css?v=4">
+  <script src="./asm-core.js?v=4" defer></script>
+  <script src="./flow-tasks.js?v=4" defer></script>
+  <script src="./stars.js?v=4" defer></script>
+  <script src="./asm.js?v=4" defer></script>
+</head>
+<body class="lab-page asm-page">
+  <header class="site-header">
+    <a class="brand" href="../index.html">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M5 5.5h5v5H5zm9 0h5v5h-5zm-9 9h5v5H5zm9 0h5v5h-5z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+      </span>
+      Informatik entdecken
+    </a>
+    <span class="header-note">Interaktive Lern-Apps</span>
+  </header>
+
+  <main class="lab">
+    <section class="lab-head">
+      <a class="lab-back" href="../index.html">← Alle Apps</a>
+      <span class="lab-icon" aria-hidden="true">🖥️</span>
+      <div class="lab-title">
+        <p class="eyebrow">Computerarchitektur</p>
+        <h1>CPU-Cockpit</h1>
+        <p>Programmiere einen kleinen Prozessor und schau ihm beim Rechnen zu.</p>
+        <p class="lab-howto">① Befehle zu einem Programm zusammensetzen · ② in Maschinensprache übersetzen · ③ in den Speicher schreiben · ④ ausführen. Umfang: 1–2 Lektionen.</p>
+      </div>
+      <div class="lab-score">
+        <strong id="app-score"></strong>
+        <div class="score-track"><div id="app-bar"></div></div>
+      </div>
+    </section>
+
+    <div class="lab-layout">
+      <nav id="task-list" class="lab-tasks" aria-label="Aufgabe auswählen"></nav>
+
+      <div class="lab-main">
+        <article class="task-card" aria-labelledby="task-title">
+          <span id="task-level" class="level-badge"></span>
+          <h2 id="task-title"></h2>
+          <p id="task-text"></p>
+          <p id="task-example" class="task-example"></p>
+          <div id="task-intro" class="task-build" hidden></div>
+          <ul id="hints" class="hints" aria-live="polite"></ul>
+          <button id="hint-button" type="button" class="hint-button">Tipp anzeigen</button>
+          <div id="success" class="success" hidden>
+            <span id="success-text">Super gelöst!</span>
+            <button id="next-button" type="button">Nächste Aufgabe →</button>
+          </div>
+        </article>
+
+        <div class="asm-work">
+          <section class="asm-panel" aria-labelledby="program-title">
+            <h2 id="program-title">Programm</h2>
+            <p class="asm-sub">Befehl anklicken oder an die gewünschte Stelle ziehen. Fahre über einen Befehl für die Erklärung.</p>
+            <div id="palette" class="asm-palette"></div>
+            <p id="op-help" class="asm-help" aria-live="polite"></p>
+            <div class="asm-program-head" aria-hidden="true"><span>Adr.</span><span>Assembler</span><span>Maschinencode</span></div>
+            <ol id="program" class="asm-program"></ol>
+            <div class="asm-actions">
+              <button id="assemble" type="button" class="button">② Übersetzen</button>
+              <button id="load" type="button" class="button">③ In den Speicher schreiben</button>
+              <button id="clear" type="button" class="button secondary">Programm leeren</button>
+            </div>
+            <p id="asm-status" class="asm-status" role="status" aria-live="polite"></p>
+          </section>
+
+          <section class="asm-panel asm-machine" aria-labelledby="machine-title">
+            <h2 id="machine-title">Rechner</h2>
+            <div class="asm-controls">
+              <button id="run" type="button" class="button">▶ Start</button>
+              <button id="step" type="button" class="button secondary">Einzelschritt</button>
+              <button id="reset" type="button" class="button secondary">↺ Neu starten</button>
+              <label class="asm-speed">Tempo <input id="speed" type="range" min="1" max="6" value="3"></label>
+            </div>
+            <div id="inputs" class="asm-inputs"></div>
+
+            <div class="cpu-phases" aria-hidden="true"><span id="phase-0">① Holen</span><span id="phase-1">② Dekodieren</span><span id="phase-2">③ Ausführen</span></div>
+            <svg id="computer" viewBox="0 0 680 600" role="img" aria-label="Aufbau des Computers: Prozessor, Busse, Arbeitsspeicher und Ausgabe">
+              <rect class="box-cpu" x="8" y="8" width="352" height="492" rx="18"/>
+              <text class="box-title" x="24" y="33">Prozessor (CPU)</text>
+              <rect class="box-unit" x="20" y="44" width="328" height="148" rx="12"/>
+              <text class="unit-title" x="32" y="64">Steuerwerk</text>
+              <rect class="box-unit" x="20" y="228" width="328" height="262" rx="12"/>
+              <text class="unit-title" x="32" y="480">Rechenwerk</text>
+
+              <rect class="box-ram" x="440" y="8" width="232" height="584" rx="18"/>
+              <text class="box-title" x="456" y="36">Arbeitsspeicher</text>
+              <text class="bus-name address" x="400" y="24">Adressbus</text>
+              <text class="bus-name data" x="400" y="42">Datenbus</text>
+
+              <g class="wires">
+                <path class="bus address" d="M98 74H392M392 61V541"/>
+                <path class="bus data" d="M98 214H418M418 71V551"/>
+                <path class="wire address" d="M98 74V88M266 74V88"/>
+                <path class="wire data" d="M266 164V214M98 214V240M266 214V240"/>
+                <path class="wire control" d="M196 126H164"/>
+                <path class="wire internal" d="M98 312V340M266 312V340M184 410V428M138 455H26V276H32"/>
+                <path class="wire internal" d="M32 290H14V552H24"/>
+              </g>
+
+              <g class="reg" id="reg-pc"><rect x="32" y="88" width="132" height="76" rx="10"/><text class="reg-name" x="98" y="106">Befehlszähler</text><text class="reg-value" x="98" y="138"></text></g>
+              <g class="reg" id="reg-ir"><rect x="196" y="88" width="140" height="76" rx="10"/><text class="reg-name" x="266" y="106">Befehlsregister</text><text class="reg-value" x="266" y="134"></text><text class="reg-note" x="266" y="155"></text></g>
+              <g class="reg" id="reg-a"><rect x="32" y="240" width="132" height="72" rx="10"/><text class="reg-name" x="98" y="257">Akkumulator</text><text class="reg-value" x="98" y="286"></text><text class="reg-note" x="98" y="304"></text></g>
+              <g class="reg" id="alu-b"><rect x="196" y="240" width="140" height="72" rx="10"/><text class="reg-name" x="266" y="257">2. Operand</text><text class="reg-value" x="266" y="286"></text><text class="reg-note" x="266" y="304"></text></g>
+              <g class="alu" id="alu"><path d="M40 340H150L184 362L218 340H328L284 410H84Z"/><text id="alu-op" x="184" y="392">ALU</text></g>
+              <g class="reg" id="alu-result"><rect x="138" y="428" width="92" height="54" rx="10"/><text class="reg-name" x="184" y="445">Ergebnis</text><text class="reg-value" x="184" y="472"></text></g>
+              <g class="flag" id="flag-z"><title>Zero: Das letzte Ergebnis war 0</title><rect x="262" y="430" width="74" height="25" rx="12"/><text x="299" y="448"></text></g>
+              <g class="flag" id="flag-c"><title>Carry: Das Ergebnis passte nicht in 8 Bit</title><rect x="262" y="459" width="74" height="25" rx="12"/><text x="299" y="477"></text></g>
+
+              <rect class="box-out" x="24" y="512" width="336" height="80" rx="14"/>
+              <text class="unit-title" x="40" y="534">Ausgabe</text>
+              <g id="output"></g>
+
+              <g id="memory"></g>
+              <g id="signals"></g>
+            </svg>
+            <p id="explain" class="asm-explain" aria-live="polite"></p>
+          </section>
+        </div>
+
+        <section class="test-panel" aria-labelledby="tests-title">
+          <div class="test-head">
+            <h2 id="tests-title">Live-Tests</h2>
+            <p id="test-summary" role="status" aria-live="polite"></p>
+          </div>
+          <div class="table-scroll">
+            <table id="tests"><thead><tr><th>Test</th><th>Eingaben</th><th>erwartet</th><th>dein Programm</th><th></th></tr></thead><tbody></tbody></table>
+          </div>
+        </section>
+      </div>
+    </div>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <footer class="site-footer">Grundlagenfach Informatik · Dein Fortschritt gilt für diesen Tab – sichere ihn im <a href="./report.html">Zeugnis</a> als Link.</footer>
+  </main>
+</body>
+</html>

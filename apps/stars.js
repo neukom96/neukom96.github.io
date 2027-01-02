@@ -26,8 +26,11 @@ const StarProgress = (() => {
     reportStorageError(error);
   }
 
+  // Die Aufgaben der Bau-Apps wurden neu aufgebaut; alte Sterne gehören zu anderen Aufgaben.
+  const slot = (topic) => ["binary", "logic", "quiz"].includes(topic) ? topic : `${topic}-2`;
+
   function solved(topic) {
-    return Array.isArray(stars[topic]) ? stars[topic] : [];
+    return Array.isArray(stars[slot(topic)]) ? stars[slot(topic)] : [];
   }
 
   function persist() {
@@ -49,8 +52,8 @@ const StarProgress = (() => {
 
   function encode() {
     const done = {};
-    Object.keys(stars).forEach((topic) => {
-      const mask = solved(topic).filter((id) => Number.isInteger(id) && id >= 0 && id < 52).reduce((sum, id) => sum + 2 ** id, 0);
+    Object.entries(stars).forEach(([topic, ids]) => {
+      const mask = (Array.isArray(ids) ? ids : []).filter((id) => Number.isInteger(id) && id >= 0 && id < 52).reduce((sum, id) => sum + 2 ** id, 0);
       if (mask) done[topic] = mask.toString(36);
     });
     const bytes = new TextEncoder().encode(JSON.stringify({ v: 1, n: name, d: done }));
@@ -68,7 +71,7 @@ const StarProgress = (() => {
     if (data?.v !== 1 || typeof data.d !== "object") throw new Error("Unbekanntes Format des Speicher-Links.");
     Object.entries(data.d).forEach(([topic, text]) => {
       let mask = parseInt(text, 36);
-      const ids = new Set(solved(topic));
+      const ids = new Set(Array.isArray(stars[topic]) ? stars[topic] : []);
       for (let id = 0; mask > 0; id += 1, mask = Math.floor(mask / 2)) if (mask % 2) ids.add(id);
       stars[topic] = [...ids];
     });
@@ -81,7 +84,7 @@ const StarProgress = (() => {
     count: (topic) => solved(topic).length,
     award(topic, id) {
       if (solved(topic).includes(id)) return false;
-      stars[topic] = [...solved(topic), id];
+      stars[slot(topic)] = [...solved(topic), id];
       persist();
       return true;
     },
@@ -114,7 +117,8 @@ const Levels = {
 const ClassicApps = {
   binary: { name: "Bit-Blitz", icon: "💡", page: "binary-converter.html", topic: "Zahlen & Daten", levels: [1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4] },
   logic: { name: "Logik-Lichter", icon: "🚦", page: "logic-lab.html", topic: "Logik & Schaltungen", levels: [1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4] },
-  quiz: { name: "Hirnsprint", icon: "🏁", page: "informatics-quiz.html", topic: "Wissen testen", levels: [1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4, 4] }
+  quiz: { name: "Hirnsprint", icon: "🏁", page: "informatics-quiz.html", topic: "Wissen testen", levels: [1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4, 4] },
+  asm: { name: "CPU-Cockpit", icon: "🖥️", page: "asm.html", topic: "Computerarchitektur", levels: [1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 3, 4, 4, 4] }
 };
 
 function totalPoints() {

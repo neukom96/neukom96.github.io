@@ -1,0 +1,134 @@
+.asm-page { --app: #4a55a8; }
+.asm-work { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+.asm-panel { min-width: 0; padding: 16px 18px; border: 1px solid var(--line); border-radius: 18px; background: var(--paper); }
+.asm-panel h2 { margin: 0 0 6px; font-size: 19px; }
+.asm-panel h3 { margin: 18px 0 8px; font-size: 15px; }
+.asm-sub { margin: 0 0 10px; color: var(--muted); font-size: 13px; }
+
+.asm-palette { display: flex; flex-wrap: wrap; gap: 6px; }
+.asm-op { display: inline-block; min-width: 54px; padding: 6px 10px; border: 1.5px solid var(--op); border-radius: 9px; background: color-mix(in srgb, var(--op) 14%, white); font: 800 14px ui-monospace, Menlo, monospace; text-align: center; cursor: grab; touch-action: none; user-select: none; }
+.group-data { --op: #3677c9; }
+.group-alu { --op: #d07f14; }
+.group-jump { --op: #8a55b5; }
+.group-io { --op: #2f8a5b; }
+.asm-help { min-height: 38px; margin: 8px 0; color: #3f5147; font-size: 13px; line-height: 1.4; }
+.asm-intro b { display: inline-block; min-width: 34px; font-family: ui-monospace, Menlo, monospace; }
+.asm-intro { font-weight: 400; }
+
+.asm-program-head, .asm-line { display: grid; grid-template-columns: 34px minmax(0, 1fr) 100px 92px; gap: 8px; align-items: center; }
+.asm-program-head { padding: 0 8px 4px; color: var(--muted); font-size: 11px; font-weight: 700; text-transform: uppercase; }
+.asm-program { min-height: 90px; margin: 0; padding: 6px; border: 2px dashed #c9d2e8; border-radius: 12px; list-style: none; background: #f7f8fc; }
+.asm-line { margin-bottom: 4px; padding: 5px 2px; border: 1.5px solid var(--line); border-radius: 10px; background: white; }
+.asm-line.is-current { border-color: #e09a24; background: #fff3cc; box-shadow: 0 0 0 3px rgb(224 154 36 / .25); }
+.asm-address { text-align: center; color: var(--muted); font: 700 13px ui-monospace, Menlo, monospace; }
+.asm-source { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.asm-arg { min-width: 0; max-width: 130px; padding: 5px; border: 1.5px solid #c3cdc6; border-radius: 8px; background: white; font: 700 13px ui-monospace, Menlo, monospace; }
+.asm-arg.is-missing { border-color: #d5412f; background: #fdeceb; }
+.asm-code { font-size: 14px; letter-spacing: .06em; }
+.op-bits { margin-right: 5px; color: #a35d00; font-weight: 800; }
+.arg-bits { color: #2d55a0; font-weight: 800; }
+.asm-buttons { display: flex; justify-content: flex-end; gap: 3px; padding-right: 3px; }
+.asm-buttons button { width: 26px; height: 28px; padding: 0; border: 1px solid var(--line); border-radius: 7px; background: white; cursor: pointer; }
+.asm-buttons button:hover { background: var(--mint); }
+.asm-empty { padding: 26px 8px; color: var(--muted); font-size: 13.5px; text-align: center; }
+.asm-marker { height: 4px; margin: 2px 0 6px; border-radius: 4px; background: #4a55a8; }
+.asm-ghost { position: fixed; z-index: 50; padding: 8px 14px; border-radius: 10px; background: #17251f; color: white; font: 800 14px ui-monospace, Menlo, monospace; transform: translate(-50%, -50%); pointer-events: none; }
+
+.asm-actions, .asm-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.asm-actions { margin-top: 12px; }
+.asm-panel .button { min-height: 38px; padding: 0 14px; font-size: 13px; }
+.asm-status { min-height: 20px; margin: 10px 0 0; color: var(--muted); font-size: 13.5px; }
+.asm-status.good { color: var(--green-dark); }
+.asm-status.bad { color: #a5281b; font-weight: 700; }
+
+.asm-speed { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; color: var(--muted); font-size: 13px; }
+.asm-speed input { width: 100px; }
+.asm-inputs { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 12px 0; font-size: 14px; font-weight: 700; }
+.asm-inputs input { width: 70px; margin-left: 6px; padding: 4px 6px; border: 1.5px solid #c3cdc6; border-radius: 8px; font: 700 14px ui-monospace, Menlo, monospace; }
+
+.cpu-phases { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px; }
+.cpu-phases span { padding: 5px; border-radius: 99px; background: #eef0f6; color: #6d7590; font-size: 12.5px; font-weight: 800; text-align: center; }
+.cpu-phases span.is-active { background: #f2b73d; color: #1d2433; }
+.asm-explain { min-height: 40px; margin: 10px 0 0; padding: 10px 12px; border-radius: 12px; background: #f1f3fb; font-size: 14px; line-height: 1.45; }
+.asm-explain.bad { background: #fdeceb; color: #a5281b; font-weight: 700; }
+
+/* Computergrafik */
+#computer { --address: #e8890c; --data: #2878d0; --internal: #7b53b3; display: block; width: 100%; max-width: 720px; height: auto; margin: 0 auto; font-family: "Avenir Next", Avenir, "Segoe UI", sans-serif; }
+#computer text { fill: #1e302a; }
+.box-cpu { fill: #eef0fb; stroke: #8b94d6; stroke-width: 2; }
+.box-unit { fill: #fff; fill-opacity: .6; stroke: #c3c9ee; stroke-width: 1.5; }
+.box-ram { fill: #eef7f1; stroke: #7fb797; stroke-width: 2; }
+.box-out { fill: #24304a; }
+.box-title { font-size: 17px; font-weight: 800; }
+.unit-title { font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+#computer .unit-title { fill: #6a74a8; }
+#computer .box-out + .unit-title { fill: #b9c4e0; }
+.bus-name { font-size: 12px; font-weight: 800; text-anchor: middle; }
+#computer .bus-name.address { fill: var(--address); }
+#computer .bus-name.data { fill: var(--data); }
+.wires path, .stub { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.bus { stroke-width: 9; opacity: .35; }
+.wire { stroke-width: 4; opacity: .4; }
+.stub { stroke-width: 2.5; opacity: .35; }
+.address { stroke: var(--address); }
+.data { stroke: var(--data); }
+.internal { stroke: var(--internal); }
+.control { stroke: #6d7590; }
+
+.reg rect { fill: #fff; stroke: #8b94d6; stroke-width: 2; transition: fill .2s; }
+.reg.is-active rect { fill: #fff3cc; stroke: #e09a24; stroke-width: 3.5; }
+.reg-name, .reg-value, .reg-note, #alu-op, .flag text, .out-value, .cell-address, .packet text { text-anchor: middle; }
+.reg-name { font-size: 12px; font-weight: 700; }
+#computer .reg-name { fill: #5c6488; }
+.reg-value { font: 800 22px ui-monospace, Menlo, monospace; }
+.reg-note { font: 700 13px ui-monospace, Menlo, monospace; }
+#computer .reg-note { fill: #2d55a0; }
+.alu path { fill: #c9cff2; stroke: #6873c4; stroke-width: 2.5; transition: fill .2s; }
+.alu.is-working path { fill: #ffd27a; stroke: #c77a0c; }
+#alu-op { font: 800 19px ui-monospace, Menlo, monospace; }
+.flag rect { fill: #fff; stroke: #b9bfe6; stroke-width: 1.5; }
+.flag text { font: 700 13px ui-monospace, Menlo, monospace; }
+.flag.is-set rect { fill: #f2b73d; stroke: #b9800f; }
+.out-chip { fill: #9ee0b8; }
+.out-value { font: 800 15px ui-monospace, Menlo, monospace; }
+#computer .out-empty, #computer .out-more { fill: #8c99bb; font-size: 12px; }
+#computer .out-more { text-anchor: end; }
+
+.cell rect { fill: #fff; stroke: #d3e4d9; stroke-width: 1.5; }
+.cell.is-code rect { fill: #eef0fb; stroke: #b9bfe6; }
+.cell.is-var rect { fill: #d9f0e2; stroke: #7fb797; }
+.cell.is-pc rect { stroke: var(--address); stroke-width: 3.5; }
+.cell.is-read rect { fill: #cfe2ff; stroke: var(--data); }
+.cell.is-write rect { fill: #ffd0c8; stroke: #cc4b37; }
+.cell.is-read .stub, .cell.is-write .stub, .cell.is-pc .stub.address { opacity: 1; stroke-width: 4; }
+.cell-address { font: 800 13px ui-monospace, Menlo, monospace; }
+#computer .cell-address { fill: #b35f00; }
+.cell-bits { font: 13px ui-monospace, Menlo, monospace; }
+#computer .op-bits { fill: #a35d00; font-weight: 800; }
+#computer .arg-bits { fill: #2d55a0; font-weight: 800; }
+.cell-value { font: 800 13px ui-monospace, Menlo, monospace; text-anchor: end; }
+.cell-meaning { font: 700 12px ui-monospace, Menlo, monospace; }
+
+.signal { fill: none; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+.signal.control { stroke: #3d465f; }
+.packet rect { stroke: #fff; stroke-width: 2; }
+.packet.address rect { fill: var(--address); }
+.packet.data rect { fill: var(--data); }
+.packet.internal rect { fill: var(--internal); }
+.packet.control rect { fill: #3d465f; }
+.packet text { font: 800 13px ui-monospace, Menlo, monospace; }
+#computer .packet text { fill: #fff; }
+
+@media (min-width: 1151px) {
+  .asm-work { grid-template-columns: minmax(340px, 2fr) minmax(0, 3fr); }
+}
+@media (max-width: 1150px) {
+  .asm-work { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 480px) {
+  .asm-panel { padding: 12px 10px; }
+  .asm-program-head, .asm-line { grid-template-columns: 22px minmax(0, 1fr) 74px 84px; gap: 4px; }
+  .asm-op { min-width: 44px; padding: 6px; }
+  .asm-code { font-size: 11px; letter-spacing: 0; }
+  .op-bits { margin-right: 2px; }
+}

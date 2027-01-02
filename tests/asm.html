@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <title>Assembler-Test</title>
+  <style>body { font-family: sans-serif; } li { color: #a5281b; }</style>
+</head>
+<body>
+  <p id="result">Tests laufen …</p>
+  <ul id="failures"></ul>
+  <script src="../apps/asm-core.js"></script>
+  <script>
+    const savedStars = sessionStorage.getItem("informatik-stars-v1");
+  </script>
+  <script src="../apps/stars.js"></script>
+  <script>
+    // Jede Musterlösung muss alle Tests bestehen und nur eingeführte Befehle benutzen.
+    const solutions = [
+      "LDA a, OUT, HLT",
+      "LDA a, ADD b, OUT, HLT",
+      "LDA a, ADD b, SUB c, OUT, HLT",
+      "LDA a, STA hilf, LDA b, STA a, LDA hilf, STA b, HLT",
+      "LDI 15, INC, INC, ADD a, OUT, HLT",
+      "LDA a, ADD a, STA hilf, ADD hilf, STA hilf, ADD hilf, OUT, HLT",
+      "LDA n, OUT, DEC, JZ 5, JMP 1, HLT",
+      "LDA a, SUB b, JZ 6, LDI 0, OUT, HLT, LDI 1, OUT, HLT",
+      "LDA a, SUB b, JC 6, LDA a, OUT, HLT, LDA b, OUT, HLT",
+      "LDA summe, ADD n, STA summe, LDA n, DEC, STA n, JZ 8, JMP 0, LDA summe, OUT, HLT",
+      "LDA summe, ADD a, STA summe, LDA b, DEC, STA b, JZ 8, JMP 0, LDA summe, OUT, HLT",
+      "LDA n, AND eins, JZ 6, LDA n, DEC, JMP 7, LDA n, OUT, DEC, DEC, JZ 12, JMP 7, HLT",
+      "LDA y, OUT, ADD x, STA x, JC 10, OUT, ADD y, STA y, JC 10, JMP 1, HLT",
+      "LDA a, SUB b, JC 8, STA a, LDA q, INC, STA q, JMP 0, LDA q, OUT, LDA a, OUT, HLT",
+      "LDA a, SUB b, JZ 10, JC 6, STA a, JMP 0, LDA b, SUB a, STA b, JMP 0, LDA a, OUT, HLT",
+      "LDA x, OUT, LDA 0, INC, STA 0, LDA anzahl, DEC, STA anzahl, JZ 10, JMP 0, HLT"
+    ];
+    const failures = [];
+    const parse = (text, task) => text.split(", ").map((part, id) => {
+      const [op, operand] = part.split(" ");
+      const variable = task.vars.find((item) => item.name === operand);
+      return { id, op, arg: operand === undefined ? null : { cell: variable ? variable.addr : Number(operand) } };
+    });
+    const known = new Set();
+    Asm.tasks.forEach((task, index) => {
+      const where = `${index + 1} «${task.title}»`;
+      task.intro.forEach((name) => known.add(name));
+      const program = parse(solutions[index], task);
+      program.forEach((line) => { if (!known.has(line.op)) failures.push(`${where}: ${line.op} noch nicht eingeführt`); });
+      Asm.runTests(program, task).forEach((result, number) => {
+        if (!result.pass) failures.push(`${where}: Test ${number + 1} erwartet ${JSON.stringify(result.want)}, erhalten ${JSON.stringify(result.got)} ${result.error}`);
+      });
+      if (Asm.runTests([], task).some((result) => result.pass)) failures.push(`${where}: leeres Programm besteht`);
+      if (index && task.level < Asm.tasks[index - 1].level) failures.push(`${where}: Stufe sinkt`);
+    });
+    if (ClassicApps.asm.levels.join() !== Asm.tasks.map((task) => task.level).join()) failures.push("Stufen in stars.js passen nicht zu den Aufgaben");
+
+    const last = Asm.tasks[15];
+    const shortcut = parse("LDA x, OUT, LDA y, OUT, LDA z, OUT, HLT", last);
+    if (Asm.runTests(shortcut, last).some((result) => result.pass)) failures.push("Abkürzung ohne Schleife besteht");
+    if (!Asm.runTests(parse("JMP 0", Asm.tasks[0]), Asm.tasks[0])[0].error.includes("hält nicht an")) failures.push("Endlosschleife wird nicht erkannt");
+    const jump = [{ id: 1, op: "JMP", arg: { line: 2 } }, { id: 2, op: "HLT", arg: null }];
+    jump.splice(1, 0, { id: 3, op: "OUT", arg: null });
+    if (Asm.assemble(jump, Asm.tasks[0]).bytes[0] !== 0x92) failures.push("Sprungziel folgt der Zeile nicht");
+
+    if (savedStars === null) sessionStorage.removeItem("informatik-stars-v1");
+    document.querySelector("#result").textContent = failures.length ? `${failures.length} Fehler` : `Alle ${Asm.tasks.length} Assembler-Aufgaben bestanden.`;
+    document.querySelector("#failures").replaceChildren(...failures.map((text) => Object.assign(document.createElement("li"), { textContent: text })));
+  </script>
+</body>
+</html>

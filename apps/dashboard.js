@@ -9,6 +9,7 @@
   };
   const apps = [
     ...Object.entries(FlowApps).map(([key, app]) => ({ ...app, href: `./apps/lab.html?app=${key}`, count: app.tasks.length, about: app.tagline })),
+    { ...ClassicApps.asm, about: "Programmiere in Assembler und sieh Speicher und ALU bei der Arbeit zu." },
     { ...ClassicApps.binary, about: "Rechne zwischen Dezimal-, Binär- und Hexadezimalzahlen." },
     { ...ClassicApps.logic, about: "Schalte Eingänge um und fülle Wahrheitstabellen aus." },
     { ...ClassicApps.quiz, about: "Kurze Fragen zu Bits, Netzen, Python, Hashes und KI." }
